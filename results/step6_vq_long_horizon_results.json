@@ -47,5 +47,53 @@
       "wall_s": 5532.5
     },
     "mt_hot_hit_rate": 68.53
+  },
+  {
+    "name": "3_Uniform_VQ8D_1.50b_rms (116GB_ZeroSSD)",
+    "long_drift": {
+      "0_512": {
+        "ppl": 3.343,
+        "kl": 0.4817,
+        "top1": 80.71
+      },
+      "512_1024": {
+        "ppl": 3.175,
+        "kl": 0.3979,
+        "top1": 81.64
+      },
+      "1024_2048": {
+        "ppl": 2.214,
+        "kl": 0.3553,
+        "top1": 86.91
+      },
+      "2048_3583": {
+        "ppl": 3.425,
+        "kl": 0.4376,
+        "top1": 80.13
+      },
+      "overall_ppl": 2.98,
+      "overall_kl": 0.4147
+    },
+    "gsm8k": {
+      "gsm8k_acc": 87.5,
+      "gsm8k_correct": "28/32",
+      "loop_rate": 0.0,
+      "avg_len": 244.9,
+      "wall_s": 9963.3
+    },
+    "multiturn": {
+      "mt_overall": 95.83,
+      "mt_early_t12": 100.0,
+      "mt_late_t56": 91.67,
+      "mt_turn_counts": {
+        "T1": "6/6",
+        "T2": "6/6",
+        "T5": "6/6",
+        "T6": "5/6"
+      },
+      "mt_loop_rate": 0.0,
+      "max_prompt_toks": 1146,
+      "wall_s": 6693.7
+    }
   }
 ]
