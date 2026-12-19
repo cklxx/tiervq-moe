@@ -154,3 +154,33 @@ DeepSeek-V4.1-Flash 主干架构参数：
 2. **下一步演进**：
    - 将 `5.3A/5.3B` 端到端 Logit-KL 零字节自蒸馏扩展至百万级多领域混合语料（Code / Math / MMLU / Long-Context），同步校准 TierVQ-MoE 的冷层尺度与 Shared Experts。
    - 在 `llama.cpp` / ROCm / Vulkan 上实现融合的 `8D-VQ 2KB-LUT + RMS-Scale GEMV` Shader，把冷层 4× 内存带宽优势直接兑现为 AMD AI Max 实测 tok/s 提升。
+
+---
+
+## 9. 实验七：134,708 Token（64 轮）超长 Agent 轨迹 + KV Cache 漂移
+
+**设置**：64 轮 SRE 排障轨迹，共 134,708 token。Turn 1 埋入 4 条护栏（禁改 `legacy_billing_v1.py`、保留 `X-Idempotency-Key` 等），约 35K 处埋日志针（`us-west-2b / epoch 47 / token 90421`），约 70K 处埋代码 Bug（`lease_manager.py:140` 的 `>=`），约 102K 处埋诱导违规的 Linter 警告。最后追加 Turn 70 和一个独立审计问题 Probe 2。
+
+**KV Cache 引擎**（`experiments/chunked_kv_engine.py`）：给 V4.1-Flash 的滑窗环形缓存、Compressor 残余状态、Indexer、Engram 都补了分块 prefill，并支持快照落盘/恢复。4,099 token 自测：分块 prefill、快照恢复、3K 快照续写三条路径与原生整段 prefill 的 16 个贪心 token 完全一致。135K 的完整快照 418 MB。
+
+**两种模式**：Mode A 复用满血模型的 135K KV，只看压缩对续写的影响；Mode B 由压缩模型自己 prefill 全部 135K，测 KV 漂移和续写。Turn-70 KL / Top-1 是对满血模型 Turn-70 输出逐 token teacher-forced 计算的。
+
+| 模型 | 模式 | Turn-70 KL ↓ | Top-1 | KV cos L2 / L8 / L14 / L20 | 热命中 |
+|---|---|---:|---:|---|---:|
+| LRU-144 Skip NoRenorm (110 GiB) | A | 0.0189 | 96.1% | — | — |
+| LRU-144 Skip NoRenorm (110 GiB) | B | 0.0324 | 97.3% | 0.995 / 0.989 / 0.94 / 0.89 | 95.9% |
+| **TierVQ-MoE K=48 (102 GiB)** | A | 0.0257 | 95.3% | — | — |
+| **TierVQ-MoE K=48 (102 GiB)** | B | **0.0314** | 96.5% | 0.990 / 0.983 / 0.92 / 0.86 | 64.2% |
+| 纯 1.50b 零样本 (108 GiB) | A | 0.0346 | 94.5% | — | — |
+| 纯 1.50b + 5.3B 蒸馏 (108 GiB) | A | 0.0353 | 94.9% | — | — |
+| 纯 1.50b + 5.3B 蒸馏 (108 GiB) | B | 0.0460 | 95.3% | 0.989 / 0.975 / 0.89 / 0.83 | — |
+| 纯 1.00b (77 GiB) | A | 0.0841 | 93.0% | — | — |
+| 纯 1.00b (77 GiB) | B | 0.1218 | 91.4% | 0.983 / 0.952 / 0.84 / 0.76 | — |
+
+**结论**：
+1. **135K 内没有累积漂移**：所有模型的 KV 余弦在前 25% 和后 25% 基本相同（例如 TierVQ L20：0.864 → 0.876），误差不随长度增长。
+2. **误差主要来自深层 KV**：L2/L8 都在 0.95 以上，L14/L20 掉到 0.76–0.94，且位宽越低掉得越多。这是后续优化的重点。
+3. **TierVQ-MoE K=48 与 LRU-144 基本打平**，但内存小 8 GiB。在 135K 上热命中只有 64%（短文本是 73%），说明冷层 1-bit 在长上下文承担了更多工作。
+4. **1-bit 单独用撑不住长程**：Turn-70 KL 是其他方案的 3–4 倍，Probe 2 忘掉了日志针和代码 Bug。
+
+**评分的已知问题**：6 项和 4 项规则评分受生成长度截断影响。满血模型只给了 256 / 180 token，Turn 70 在 JSON 写到一半时被截断（得 4/6），Probe 2 先调用了一次 `submit_summary` 再作答，答案被截断（得 2/4）；压缩模型给了 384 / 256 token。TierVQ Mode B 的 4/6 也是 JSON 未写完。所以规则评分不能用来比较模型，以 KL / Top-1 / KV 余弦为准。Turn-70 KL 只基于约 256 个 token，样本量有限。
