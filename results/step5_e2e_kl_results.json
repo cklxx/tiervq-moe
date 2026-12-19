@@ -9,5 +9,16 @@
     "mmlu_acc_sp": 68.0,
     "mmlu_acc_no": 69.0,
     "wall_s": 736.2
+  },
+  {
+    "name": "5.3B_E2E_KL_VQ8D_1.50b_SharedR16 (116GB)",
+    "ppl": 3.5239,
+    "nll": 1.2596,
+    "kl_vs_552b": 0.42149,
+    "top1_agree": 79.99,
+    "mmlu_acc": 72.0,
+    "mmlu_acc_sp": 72.0,
+    "mmlu_acc_no": 70.5,
+    "wall_s": 732.9
   }
 ]

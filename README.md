@@ -54,12 +54,13 @@ All methods evaluated identically on held-out **WikiText-2 (4,096 tok)**, **200-
 | Method | Memory (GB / GiB) | SSD Usage | Wiki PPL ↓ | KL vs 552B ↓ | Top-1 ↑ | MMLU-200 ↑ | GSM8K-32 ↑ | 6×6 MultiTurn ↑ | 3.5K Long KL ↓ |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | **Exact 552B MXFP4 (Teacher)** | 299 GB / 279 GiB | None | **2.966** | 0.000 | 100.0% | **78.5%** | **87.5%** (0% loop) | 91.7% (0% loop) | 0.000 |
-| **TierVQ-MoE K=64 + Cold 1b-VQ** *(Ours)* | 118.5 GB / **110.4 GiB** | Async lazy | **3.193** | **0.191** | **87.8%** | **76.5%** | *running* | *running* | *running* |
+| **TierVQ-MoE K=64 + Cold 1b-VQ** *(Ours)* | 118.5 GB / **110.4 GiB** | Async lazy | **3.193** | **0.191** | **87.8%** | **76.5%** | *not run* | *not run* | **0.166** (zero drift)¹ |
 | **TierVQ-MoE K=48 + Cold 1b-VQ** *(Ours)* | 109.5 GB / **102.0 GiB** | Async lazy | **3.223** | **0.229** | **86.5%** | **77.5%** | **87.5%** (0% loop) | **100.0%** (0% loop) | **0.205** (zero drift) |
 | LRU-144 Skip Lazy-4 NoRenorm | 118.5 GB / 110.4 GiB | Async lazy | — | — | — | — | 93.8% (3.1% loop) | 100.0% (0% loop) | 0.204 (zero drift) |
 | LRU-144 Skip Lazy-4 Renorm (Baseline) | 118.5 GB / 110.4 GiB | Async lazy | 3.498 | 0.338 | 84.3% | 76.0% | 90.6% (0% loop) | 91.7% (0% loop) | 0.250 (zero drift) |
 | Uniform 2.00b 4D-VQ RMS | 150.4 GB / 140.1 GiB | **Zero SSD** | 3.429 | 0.309 | 83.6% | 74.0% | — | — | — |
-| **Uniform 1.50b 8D-VQ + E2E-KL (5.3A)** *(Ours)* | 116.4 GB / **108.4 GiB** | **Zero SSD** | **3.674** | **0.451** | **79.5%** | **68.0–69.0%** | *5.3B ep2: 0.490* | — | — |
+| **Uniform 1.50b 8D-VQ + E2E-KL Scalars+SharedLoRA-r16 (5.3B)** *(Ours)* | 116.4 GB / **108.4 GiB** | **Zero SSD** | **3.524** | **0.421** | **80.0%** | **72.0%** | — | — | — |
+| Uniform 1.50b 8D-VQ + E2E-KL Scalars (5.3A) *(Ours)* | 116.4 GB / 108.4 GiB | **Zero SSD** | 3.674 | 0.451 | 79.5% | 68.0% | — | — | — |
 | Uniform 1.50b 8D-VQ RMS (Zero-Shot) | 116.4 GB / 108.4 GiB | **Zero SSD** | 3.982 | 0.518 | 78.4% | 68.5% | *running* | *running* | **0.415** (zero drift) |
 | Hot-96 + Cold Neuron-Prune-512 | 114.2 GB / 106.4 GiB | **Zero SSD** | 4.103 | 0.519 | 79.7% | 60.5% | — | — | — |
 | Static-144 Skip (NoRenorm) | 118.5 GB / 110.4 GiB | **Zero SSD** | 4.076 | 0.466 | 80.0% | 51.5% | — | — | — |
@@ -68,6 +69,8 @@ All methods evaluated identically on held-out **WikiText-2 (4,096 tok)**, **200-
 | Static-144 Skip (Renorm) | 118.5 GB / 110.4 GiB | **Zero SSD** | 5.024 | 0.646 | 77.9% | 42.5% | — | — | — |
 | Uniform 1.00b 8D-VQ (LS, $\beta=0.0$) | 82.4 GB / 76.7 GiB | **Zero SSD** | 12.383 | 1.795 | 52.4% | 35.5% | — | — | — |
 | Uniform 1.00b 8D-VQ (RMS, $\beta=1.0$) | 82.4 GB / 76.7 GiB | **Zero SSD** | **6.088** | **1.060** | **66.3%** | **55.0%** | — | — | — |
+
+¹ K=64 3.5K long-doc result (PPL 2.637, KL 0.1659, 0–512: 0.1586 → 2048–3583: 0.1538) taken from run log; its GSM8K/multi-turn run was stopped when GPUs were reassigned.
 
 > **Key Takeaways:**
 > - **TierVQ-MoE K=48 (102.0 GiB)** outperforms both **118 GB LRU-144 Skip** (`-0.275 PPL`, `-32% KL`, `-18% 3.5K Long KL`) and **150 GB Uniform 2.0-bit VQ** (`-0.206 PPL`, `-26% KL`, `+3.5 MMLU`) while leaving **26.0 GiB** free on a 128 GiB machine (or **17.6 GiB** free when keeping all 384 cold VQ shadows resident for lock-free zero-copy eviction).
