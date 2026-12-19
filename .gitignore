@@ -1,0 +1,25 @@
+# Python / build
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# Model weights, checkpoints & large caches (never commit weights)
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+ckpts/
+workspace/
+datasets/
+*.jsonl
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.log

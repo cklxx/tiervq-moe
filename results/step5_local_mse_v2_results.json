@@ -1,0 +1,24 @@
+[
+  {
+    "name": "5.1A_VQ8D_1.50b_GammaOnly (116GB)",
+    "ppl": 4.1346,
+    "nll": 1.4194,
+    "kl_vs_552b": 0.61143,
+    "top1_agree": 75.39,
+    "mmlu_acc": 65.0,
+    "mmlu_acc_sp": 65.0,
+    "mmlu_acc_no": 69.5,
+    "wall_s": 708.6
+  },
+  {
+    "name": "5.1B_VQ8D_1.50b_Gamma+SharedR32 (116GB)",
+    "ppl": 5.122,
+    "nll": 1.6335,
+    "kl_vs_552b": 0.735,
+    "top1_agree": 74.88,
+    "mmlu_acc": 64.0,
+    "mmlu_acc_sp": 64.0,
+    "mmlu_acc_no": 60.5,
+    "wall_s": 701.9
+  }
+]

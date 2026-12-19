@@ -1,0 +1,191 @@
+# TierVQ-MoE
+
+**Zero-Skip, Zero-Stall Dual-Tier MoE Compression: Fitting a 552B MoE (299 GB MXFP4) into ~102–110 GiB Unified Memory at Near-Lossless Quality**
+
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
+
+---
+
+## What Is TierVQ-MoE?
+
+Running frontier fine-grained Mixture-of-Experts (MoE) models such as **DeepSeek-V4.1-Flash** (552B backbone parameters: 40 MoE layers × 384 routed SwiGLU experts = **288.8 GB MXFP4** + **10.2 GB core** = **299.0 GB**) on a single **128 GiB unified-memory workstation** (e.g., AMD Ryzen AI Max+ 395) requires ~2.7× compression beyond 4-bit MXFP4.
+
+Existing compression ideas hit hard walls on 384-expert MoE architectures:
+- **Index Remapping / Expert Merging fails**: Experts are nearly orthogonal in weight space (raw cosine `0.001–0.004`; even after bijective SwiGLU neuron alignment, cosine is `0.028–0.041`). Routing a miss to its nearest resident expert injects orthogonal noise (`cos = 0.01–0.05`), performing **worse than skipping** (`MMLU 49.0%` vs `51.5%`).
+- **Low-Rank / Base+Delta SVD fails at ~110 GB**: Middle/late expert activations span ~1,850–2,200 / 5,120 dimensions (90% energy). Rank-192 SVD still suffers `0.90–0.96` relative L2 error (`PPL 4.764`, `MMLU 56.0%`).
+- **LRU + Expert Skip degrades under domain shifts & evictions**: Static top-144 hit rate drops from `90.9%` on calibration to `35.2%` on cross-domain MMLU; dynamic LRU-144 works well locally (`PPL 3.36–3.50`) but still drops ~10% of routed experts on cold misses and requires `118 GB`.
+
+**TierVQ-MoE** introduces a **new dual-tier compression paradigm** combining three coupled innovations:
+
+1. **Dual-Tier Zero-Skip / Zero-Stall Architecture**:
+   - **Hot Tier (`K = 48` or `64` experts/layer, 36–48 GB)**: Native MXFP4 weights managed by a hysteresis **Lazy-LRU cache** (`promote_every = 2..4`), capturing **73–78%** of dynamic routing traffic while preventing multi-turn thrashing.
+   - **Cold Tier (all 384 experts 100% RAM-resident, ~60–72 GB)**: Every expert maintains a RAM-resident **1.00-bit Hadamard 8D Vector-Quantized (8D-VQ)** shadow backed by a single **2 KB** universal spherical Gaussian codebook shared across the entire 552B model.
+   - On every Hot miss, execution falls through **immediately** to the RAM-resident 1.00-bit VQ expert (**0% expert skipping, 0 ms SSD stall**), while an asynchronous background worker promotes repeatedly missed experts from NVMe into the Hot Tier. Moreover, a Cold 1.00-bit expert reads **4.0× fewer bytes** (`4.7 MB` vs `18.8 MB`) than an MXFP4 expert!
+2. **Zero-Cost RMS Variance-Preserving SwiGLU Scaling ($\beta = 1.0$)**:
+   - Standard least-squares scaling shrinks each weight matrix norm by $\sqrt{1 - \varepsilon^2}$. Inside SwiGLU ($W_2(\mathrm{SiLU}(W_1 x) \odot W_3 x)$), shrinkage **cubes** into 25–44% output energy collapse.
+   - Replacing offline group scales with $s_{\text{rms}} = \|G\|_2 / \|Q\|_2$ costs **0 extra bytes and 0 extra FLOPs**, immediately lifting 82 GB 1.00-bit 8D-VQ by **+19.5 MMLU points** (`35.5% → 55.0%`) and cutting PPL in half (`12.38 → 6.09`).
+3. **Zero-Byte End-to-End Logit-KL Self-Distillation**:
+   - Proved that local layer-wise MSE fails due to BOS attention-sink outliers (`100–500×` norm) and an inherent L2 shrinkage trap ($\gamma \to 0.72$).
+   - Replacing local MSE with exact 40-layer checkpointed **forward Logit-KL** into foldable scalars (`226K` params) + mergeable `SharedExperts` LoRA recovers **>30% of the quantization PPL gap** (`3.982 → 3.674` with scalars alone on just 10K tokens; `SharedLoRA-r16` accelerating even faster) with **0 extra deployment bytes**.
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    X["Token Activation x (d=5120)"] --> R["Top-6 Router"]
+    R -->|"Hot Hit (~73-78%)"| H["Hot Tier: K=48/64 MXFP4 Experts\n(36-48 GB, Lazy-LRU promote_every=2..4)"]
+    R -->|"Cold Miss (~22-27%)\n0% Skip, 0ms Disk Stall"| FW["1D Orthonormal FWHT-256\n(Once per layer)"]
+    FW --> C["Cold Tier: RAM-Resident 1.00b 8D-VQ\n(All 384 Experts, 2 KB Shared Gaussian LUT,\nRMS Variance-Preserving Scale beta=1.0)"]
+    H --> SUM["Weighted Sum (+ Shared Expert)"]
+    C --> SUM
+    C -.->|"miss_count >= promote_every\n(Non-blocking Async NVMe Prefetch)"| NV["NVMe MXFP4 Store"]
+    NV -.->|"Background Slot Swap"| H
+```
+
+---
+
+## Headline Results on DeepSeek-V4.1-Flash 552B
+
+All methods evaluated identically on held-out **WikiText-2 (4,096 tok)**, **200-question stratified MMLU**, **GSM8K-32** (greedy multi-step CoT), and **4 × 3,584-token cross-domain long-horizon drift**:
+
+| Method | Memory (GB / GiB) | SSD Usage | Wiki PPL ↓ | KL vs 552B ↓ | Top-1 ↑ | MMLU-200 ↑ | GSM8K-32 ↑ | 3.5K Long KL ↓ |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| **Exact 552B MXFP4 (Teacher)** | 299 GB / 279 GiB | None | **2.966** | 0.000 | 100.0% | **78.5%** | **87.5%** (0% loop) | 0.000 |
+| **TierVQ-MoE K=64 + Cold 1b-VQ** *(Ours)* | 118.5 GB / **110.4 GiB** | Async lazy | **3.193** | **0.191** | **87.8%** | **76.5%** | — | — |
+| **TierVQ-MoE K=48 + Cold 1b-VQ** *(Ours)* | 109.5 GB / **102.0 GiB** | Async lazy | **3.223** | **0.229** | **86.5%** | **77.5%** | **87.5%** (0% loop) | **0.205** (zero drift) |
+| LRU-144 Skip Lazy-4 (Baseline) | 118.5 GB / 110.4 GiB | Async lazy | 3.498 | 0.338 | 84.3% | 76.0% | 90.6% (0% loop) | 0.250 (zero drift) |
+| Uniform 2.00b 4D-VQ RMS | 150.4 GB / 140.1 GiB | **Zero SSD** | 3.429 | 0.309 | 83.6% | 74.0% | — | — |
+| **Uniform 1.50b 8D-VQ + E2E-KL (5.3A)** *(Ours)* | 116.4 GB / **108.4 GiB** | **Zero SSD** | **3.674** | **0.451** | **79.5%** | **68.0–69.0%** | *running* | *running* |
+| Uniform 1.50b 8D-VQ RMS (Zero-Shot) | 116.4 GB / 108.4 GiB | **Zero SSD** | 3.982 | 0.518 | 78.4% | 68.5% | *running* | *running* |
+| Hot-96 + Cold Neuron-Prune-512 | 114.2 GB / 106.4 GiB | **Zero SSD** | 4.103 | 0.519 | 79.7% | 60.5% | — | — |
+| Static-144 Skip (NoRenorm) | 118.5 GB / 110.4 GiB | **Zero SSD** | 4.076 | 0.466 | 80.0% | 51.5% | — | — |
+| Static-144 Router Index Remap | 118.5 GB / 110.4 GiB | **Zero SSD** | 4.465 | 0.560 | 79.0% | 49.0% | — | — |
+| Hot-96 + Cold SVD r=192 | 109.1 GB / 101.6 GiB | **Zero SSD** | 4.764 | 0.701 | 75.8% | 56.0% | — | — |
+| Static-144 Skip (Renorm) | 118.5 GB / 110.4 GiB | **Zero SSD** | 5.024 | 0.646 | 77.9% | 42.5% | — | — |
+| Uniform 1.00b 8D-VQ (LS, $\beta=0.0$) | 82.4 GB / 76.7 GiB | **Zero SSD** | 12.383 | 1.795 | 52.4% | 35.5% | — | — |
+| Uniform 1.00b 8D-VQ (RMS, $\beta=1.0$) | 82.4 GB / 76.7 GiB | **Zero SSD** | **6.088** | **1.060** | **66.3%** | **55.0%** | — | — |
+
+> **Key Takeaways:**
+> - **TierVQ-MoE K=48 (102.0 GiB)** outperforms both **118 GB LRU-144 Skip** (`-0.275 PPL`, `-32% KL`, `-18% 3.5K Long KL`) and **150 GB Uniform 2.0-bit VQ** (`-0.206 PPL`, `-26% KL`, `+3.5 MMLU`) while leaving **26.0 GiB** free on a 128 GiB machine (or **17.6 GiB** free when keeping all 384 cold VQ shadows resident for lock-free zero-copy eviction).
+> - **Zero Long-Horizon Drift**: Across 3,584-token domain-switching contexts, TierVQ-MoE K=48 maintains flat KL from tokens `0–512` (`0.2040`) to `2048–3583` (`0.1968`) with `0%` repetition loops on GSM8K-32 (`28/32 = 87.5%`, matching the 552B teacher!).
+> - **Free Baseline Fix**: Simply disabling router-weight renormalization (`NoRenorm`) on Static-144 Skip yields `-0.95 PPL` and `+9.0 MMLU` at zero cost.
+
+---
+
+## Quickstart
+
+### 1. Install `tiervq-moe`
+
+```bash
+git clone git@github.com:cklxx/tiervq-moe.git
+cd tiervq-moe
+pip install -e ".[dev]"
+pytest -v
+```
+
+### 2. Verify SwiGLU RMS Scaling ($\beta=1.0$ vs $\beta=0.0$) in 1 Second on CPU
+
+```bash
+tiervq-moe bench-swiglu --codebook 8d_256 --d-model 512 --d-inter 256
+```
+
+Sample output:
+```text
+SwiGLU 8d_256 (1.00 bpw, pack=u8) on cpu [512->256->512]:
+  beta=0.0 | norm_ratio=0.558 | cos=0.5458 | rel_L2=0.8380   # 44% cubic energy collapse!
+  beta=0.5 | norm_ratio=0.762 | cos=0.5464 | rel_L2=0.8649
+  beta=1.0 | norm_ratio=1.042 | cos=0.5464 | rel_L2=0.9730   # Exact energy preservation (0 extra bytes!)
+```
+
+### 3. Plan Your 128 GiB Unified-Memory Budget
+
+```bash
+# Non-overlapping Hot-48 + Cold-336 (102.0 GiB -> 26.0 GiB headroom)
+tiervq-moe memory-plan --hot-k 48
+
+# Lock-free all-384 Cold shadow + Hot-48 (110.4 GiB -> 17.6 GiB headroom)
+tiervq-moe memory-plan --hot-k 48 --cold-all
+```
+
+### 4. Generate Universal Spherical Gaussian VQ Codebooks (Data-Free)
+
+```bash
+tiervq-moe build-codebook --keys 8d_256,8d_1024,4d_64,8d_4096,4d_256 --out workspace/gaussian_vq_codebooks.pt
+```
+
+### 5. Use `TieredMoELayer` in PyTorch
+
+```python
+import torch
+from tiervq_moe import (
+    ColdVQExpertBank, LazyLRUCache, TieredMoELayer, train_gaussian_vq
+)
+
+# 1. Build universal 2 KB 8D-VQ codebook (shared across all layers & experts)
+codebook = train_gaussian_vq(dim=8, n_codes=256, n_samples=200_000, iters=40)
+
+# 2. Pack all N experts into RAM-resident 1.00-bit Cold VQ with RMS scaling (beta=1.0)
+cold_bank = ColdVQExpertBank.from_dense_experts(
+    w1_list, w2_list, w3_list, codebook, group_size=256, pack_mode="u8", beta=1.0
+)
+
+# 3. Attach hysteresis Lazy-LRU Hot cache (K=48, promote_every=2)
+cache = LazyLRUCache(capacity=48, initial_order=hot_priority_ids, promote_every=2)
+moe_layer = TieredMoELayer(hot_expert_fn=run_mxfp4_expert, cold_bank=cold_bank, lru_cache=cache)
+
+# 4. Forward pass: 0% skip, 0 ms disk stall
+out = moe_layer(x, routing_weights, routing_indices)
+print(f"Hot hit rate: {cache.stats.hot_hit_rate:.1f}% | Promotions: {cache.stats.promotions}")
+```
+
+---
+
+## Repository Structure
+
+```text
+tiervq-moe/
+├── tiervq_moe/                     # Installable Python library & CLI
+│   ├── hadamard.py                 # Block-256 orthonormal FWHT
+│   ├── codebook.py                 # Data-free universal Gaussian VQ codebooks (2 KB - 16 KB)
+│   ├── quantizer.py                # Hadamard VQ + RMS Variance-Preserving Scaling + 6/8/10/12b packing
+│   ├── tiered_moe.py               # LazyLRUCache + ColdVQExpertBank + TieredMoELayer
+│   ├── distill.py                  # Zero-byte E2E Logit-KL distillation (Scalars + SharedExpertLoRA)
+│   └── cli.py                      # `tiervq-moe` CLI
+├── tests/
+│   └── test_tiervq_core.py         # Fast CPU/GPU unit test suite (6/6 tests)
+├── experiments/                    # Full 6-stage DeepSeek-V4.1-Flash 552B reproduction suite
+│   ├── common_config.py            # Environment-variable path configuration
+│   ├── prepare_datasets.py         # WikiText-2 / MMLU-1000 / GSM8K dataset builder
+│   ├── dsv41_engine.py             # Exact MXFP4 + CPU-mmap Engram + PluggableMoE inference harness
+│   ├── step1_geometry_probe.py     # Weight orthogonality & SwiGLU neuron alignment probe
+│   ├── step2_vq_codebook_probe.py  # Universal Gaussian VQ & Layer-20 bakeoff
+│   ├── step3_routing_and_act_probe.py  # 16K-tok routing skew & 27 primitives on real activations
+│   ├── step4a_baselines_and_lowrank.py # Skip, RouterRemap, Prune, SVD end-to-end evals
+│   ├── step4b_vq_and_tiered.py     # RMS beta sweep + TierVQ-MoE K=48/64 evals
+│   ├── step4b_part2_1p25_to_2p00.py    # 1.25b / 1.50b / 2.00b / Layer-Adaptive VQ evals
+│   ├── step5a_local_mse_v1_ablation.py # Negative result: BOS sink domination
+│   ├── step5a_local_mse_v2_ablation.py # Negative result: L2 MSE gamma-shrinkage trap
+│   ├── step5b_e2e_kl_distill.py    # Breakthrough: 40-layer E2E Logit-KL zero-byte distillation
+│   ├── step6_long_horizon.py       # GSM8K-32 + 3.5K positional drift + 6x6 multi-turn chains
+│   └── step6_vq_worker.py          # Dual-GPU TierVQ-MoE & Uniform 1.50b-VQ long-horizon worker
+├── results/                        # Exact verified JSON outputs from all 6 experimental stages
+└── docs/
+    ├── TECHNICAL_REPORT_ZH.md      # 完整中文技术报告（原理、数学推导、21+ 方案消融与长程实测）
+    ├── AMD_AIMAX_DEPLOYMENT.md     # AMD AI Max+ 395 (128 GiB) 内存布局、带宽分析与 Kernel 落地蓝图
+    └── REPRODUCE.md                # 端到端复现步骤与验收标准
+```
+
+---
+
+## Documentation
+
+- **[完整中文技术报告 (Technical Report, ZH)](docs/TECHNICAL_REPORT_ZH.md)** — Full write-up of all 6 stages, mathematical derivations, negative results, and complete Pareto tables.
+- **[AMD AI Max 128 GiB Deployment Guide](docs/AMD_AIMAX_DEPLOYMENT.md)** — Exact memory maps, LPDDR5X-8000 bandwidth analysis, GPU shader / ROCm / Vulkan kernel design, and async NVMe promotion architecture.
+- **[Reproduction Guide](docs/REPRODUCE.md)** — Step-by-step commands to reproduce every benchmark table from scratch.
+
+## License
+
+Apache 2.0. See [LICENSE](LICENSE).

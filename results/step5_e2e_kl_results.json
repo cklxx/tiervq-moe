@@ -1,0 +1,13 @@
+[
+  {
+    "name": "5.3A_E2E_KL_VQ8D_1.50b_Scalars (116GB)",
+    "ppl": 3.674,
+    "nll": 1.3013,
+    "kl_vs_552b": 0.45135,
+    "top1_agree": 79.48,
+    "mmlu_acc": 68.0,
+    "mmlu_acc_sp": 68.0,
+    "mmlu_acc_no": 69.0,
+    "wall_s": 736.2
+  }
+]

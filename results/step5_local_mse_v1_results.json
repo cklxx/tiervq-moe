@@ -1,0 +1,24 @@
+[
+  {
+    "name": "5.1a_Distill5A_VQ8D_1.50b (116GB)",
+    "ppl": 8.2128,
+    "nll": 2.1057,
+    "kl_vs_552b": 1.31613,
+    "top1_agree": 63.5,
+    "mmlu_acc": 57.0,
+    "mmlu_acc_sp": 57.0,
+    "mmlu_acc_no": 62.0,
+    "wall_s": 705.5
+  },
+  {
+    "name": "5.1b_Distill5AB_VQ8D_1.50b (116GB)",
+    "ppl": 8.3362,
+    "nll": 2.1206,
+    "kl_vs_552b": 1.25948,
+    "top1_agree": 66.05,
+    "mmlu_acc": 53.0,
+    "mmlu_acc_sp": 53.0,
+    "mmlu_acc_no": 59.0,
+    "wall_s": 705.2
+  }
+]

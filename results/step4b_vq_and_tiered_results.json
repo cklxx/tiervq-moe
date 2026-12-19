@@ -1,0 +1,136 @@
+[
+  {
+    "name": "6_Uniform_VQ8D_1.00b_b0.0 (82GB)",
+    "ppl": 12.3835,
+    "nll": 2.5164,
+    "kl_vs_552b": 1.79504,
+    "top1_agree": 52.4,
+    "mmlu_acc": 35.5,
+    "mmlu_acc_sp": 35.5,
+    "mmlu_acc_no": 32.0,
+    "wall_s": 656.6
+  },
+  {
+    "name": "6_Uniform_VQ8D_1.00b_b0.5 (82GB)",
+    "ppl": 7.7425,
+    "nll": 2.0467,
+    "kl_vs_552b": 1.31161,
+    "top1_agree": 61.37,
+    "mmlu_acc": 49.0,
+    "mmlu_acc_sp": 49.0,
+    "mmlu_acc_no": 46.0,
+    "wall_s": 622.2
+  },
+  {
+    "name": "6_Uniform_VQ8D_1.00b_b1.0 (82GB)",
+    "ppl": 6.0879,
+    "nll": 1.8063,
+    "kl_vs_552b": 1.05986,
+    "top1_agree": 66.34,
+    "mmlu_acc": 55.0,
+    "mmlu_acc_sp": 55.0,
+    "mmlu_acc_no": 54.5,
+    "wall_s": 633.7
+  },
+  {
+    "name": "9a_Tiered_Static48_MXFP4_Cold1b (106GB)",
+    "ppl": 4.1829,
+    "nll": 1.431,
+    "kl_vs_552b": 0.54391,
+    "top1_agree": 77.54,
+    "mmlu_acc": 60.5,
+    "mmlu_acc_sp": 60.5,
+    "mmlu_acc_no": 59.0,
+    "wall_s": 605.9
+  },
+  {
+    "name": "9b_Tiered_LRU48_MXFP4_Cold1b (106GB)",
+    "ppl": 3.223,
+    "nll": 1.1703,
+    "kl_vs_552b": 0.22926,
+    "top1_agree": 86.5,
+    "mmlu_acc": 77.5,
+    "mmlu_acc_sp": 77.5,
+    "mmlu_acc_no": 77.0,
+    "wall_s": 1152.7,
+    "hot_hit_rate": 73.08
+  },
+  {
+    "name": "9c_Tiered_Static64_MXFP4_Cold1b (115GB)",
+    "ppl": 3.9075,
+    "nll": 1.3629,
+    "kl_vs_552b": 0.45451,
+    "top1_agree": 80.06,
+    "mmlu_acc": 63.5,
+    "mmlu_acc_sp": 63.5,
+    "mmlu_acc_no": 61.0,
+    "wall_s": 585.3
+  },
+  {
+    "name": "9d_Tiered_LRU64_MXFP4_Cold1b (115GB)",
+    "ppl": 3.1934,
+    "nll": 1.1611,
+    "kl_vs_552b": 0.19057,
+    "top1_agree": 87.84,
+    "mmlu_acc": 76.5,
+    "mmlu_acc_sp": 76.5,
+    "mmlu_acc_no": 77.5,
+    "wall_s": 1163.1,
+    "hot_hit_rate": 77.64
+  },
+  {
+    "name": "7_Uniform_VQ8D_1.25b_rms (99GB)",
+    "ppl": 4.6981,
+    "nll": 1.5472,
+    "kl_vs_552b": 0.74462,
+    "top1_agree": 73.73,
+    "mmlu_acc": 67.0,
+    "mmlu_acc_sp": 67.0,
+    "mmlu_acc_no": 61.5,
+    "wall_s": 828.0
+  },
+  {
+    "name": "11_LayerAdapt_2bEdges_1.25bMid_rms (110GB)",
+    "ppl": 4.5038,
+    "nll": 1.5049,
+    "kl_vs_552b": 0.6885,
+    "top1_agree": 75.61,
+    "mmlu_acc": 65.5,
+    "mmlu_acc_sp": 65.5,
+    "mmlu_acc_no": 61.5,
+    "wall_s": 638.2
+  },
+  {
+    "name": "8a_Uniform_VQ4D_1.50b_rms (116GB)",
+    "ppl": 4.1841,
+    "nll": 1.4313,
+    "kl_vs_552b": 0.57403,
+    "top1_agree": 77.62,
+    "mmlu_acc": 67.0,
+    "mmlu_acc_sp": 67.0,
+    "mmlu_acc_no": 64.0,
+    "wall_s": 284.8
+  },
+  {
+    "name": "8b_Uniform_VQ8D_1.50b_rms (116GB)",
+    "ppl": 3.9823,
+    "nll": 1.3819,
+    "kl_vs_552b": 0.51797,
+    "top1_agree": 78.42,
+    "mmlu_acc": 68.5,
+    "mmlu_acc_sp": 68.5,
+    "mmlu_acc_no": 67.0,
+    "wall_s": 721.4
+  },
+  {
+    "name": "10_Uniform_VQ4D_2.00b_rms (150GB)",
+    "ppl": 3.4293,
+    "nll": 1.2323,
+    "kl_vs_552b": 0.3088,
+    "top1_agree": 83.59,
+    "mmlu_acc": 74.0,
+    "mmlu_acc_sp": 74.0,
+    "mmlu_acc_no": 74.0,
+    "wall_s": 190.9
+  }
+]

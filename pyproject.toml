@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiervq-moe"
+version = "0.1.0"
+description = "TierVQ-MoE: Zero-Skip, Zero-Stall Dual-Tier MoE Compression via Hot-LRU MXFP4 & 1-Bit RMS-Calibrated Hadamard Vector Quantization"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+hf = ["safetensors>=0.4.0", "transformers>=4.45.0"]
+
+[project.scripts]
+tiervq-moe = "tiervq_moe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tiervq_moe*"]

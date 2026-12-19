@@ -1,0 +1,103 @@
+[
+  {
+    "name": "0_Exact_552B_MXFP4 (299GB)",
+    "ppl": 2.9657,
+    "nll": 1.0871,
+    "kl_vs_552b": 0.0,
+    "top1_agree": 100.0,
+    "mmlu_acc": 78.5,
+    "mmlu_acc_sp": 78.5,
+    "mmlu_acc_no": 82.0,
+    "wall_s": 643.8
+  },
+  {
+    "name": "1a_Static192_Skip_Renorm (155GB)",
+    "ppl": 3.6435,
+    "nll": 1.2929,
+    "kl_vs_552b": 0.31243,
+    "top1_agree": 84.93,
+    "mmlu_acc": 58.5,
+    "mmlu_acc_sp": 58.5,
+    "mmlu_acc_no": 54.5,
+    "wall_s": 214.5
+  },
+  {
+    "name": "1b_Static144_Skip_Renorm (118GB)",
+    "ppl": 5.0242,
+    "nll": 1.6143,
+    "kl_vs_552b": 0.64621,
+    "top1_agree": 77.91,
+    "mmlu_acc": 42.5,
+    "mmlu_acc_sp": 42.5,
+    "mmlu_acc_no": 41.5,
+    "wall_s": 166.2
+  },
+  {
+    "name": "1c_Static144_Skip_NoRenorm (118GB)",
+    "ppl": 4.0761,
+    "nll": 1.4051,
+    "kl_vs_552b": 0.46641,
+    "top1_agree": 80.01,
+    "mmlu_acc": 51.5,
+    "mmlu_acc_sp": 51.5,
+    "mmlu_acc_no": 48.5,
+    "wall_s": 163.4
+  },
+  {
+    "name": "2a_LRU144_Skip_Imm (118GB)",
+    "ppl": 3.3633,
+    "nll": 1.2129,
+    "kl_vs_552b": 0.249,
+    "top1_agree": 86.55,
+    "mmlu_acc": 80.0,
+    "mmlu_acc_sp": 80.0,
+    "mmlu_acc_no": 80.0,
+    "wall_s": 452.0,
+    "lru_hit_rate": 92.0
+  },
+  {
+    "name": "2b_LRU144_Skip_Lazy4 (118GB)",
+    "ppl": 3.4977,
+    "nll": 1.2521,
+    "kl_vs_552b": 0.33822,
+    "top1_agree": 84.32,
+    "mmlu_acc": 76.0,
+    "mmlu_acc_sp": 76.0,
+    "mmlu_acc_no": 77.0,
+    "wall_s": 386.8,
+    "lru_hit_rate": 90.12
+  },
+  {
+    "name": "3_Static144_RouterRemap (118GB)",
+    "ppl": 4.4655,
+    "nll": 1.4964,
+    "kl_vs_552b": 0.55955,
+    "top1_agree": 79.04,
+    "mmlu_acc": 49.0,
+    "mmlu_acc_sp": 49.0,
+    "mmlu_acc_no": 45.0,
+    "wall_s": 180.0
+  },
+  {
+    "name": "4_Hot96_Cold288_Prune512 (114GB)",
+    "ppl": 4.1032,
+    "nll": 1.4118,
+    "kl_vs_552b": 0.51902,
+    "top1_agree": 79.65,
+    "mmlu_acc": 60.5,
+    "mmlu_acc_sp": 60.5,
+    "mmlu_acc_no": 59.5,
+    "wall_s": 536.8
+  },
+  {
+    "name": "5_Hot96_Cold288_SVD_r192 (109GB)",
+    "ppl": 4.7642,
+    "nll": 1.5611,
+    "kl_vs_552b": 0.70137,
+    "top1_agree": 75.76,
+    "mmlu_acc": 56.0,
+    "mmlu_acc_sp": 56.0,
+    "mmlu_acc_no": 50.5,
+    "wall_s": 1048.0
+  }
+]
