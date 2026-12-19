@@ -61,14 +61,15 @@ All methods evaluated identically on held-out **WikiText-2 (4,096 tok)**, **200-
 | Uniform 2.00b 4D-VQ RMS | 150.4 GB / 140.1 GiB | **Zero SSD** | 3.429 | 0.309 | 83.6% | 74.0% | — | — | — |
 | **Uniform 1.50b 8D-VQ + E2E-KL Scalars+SharedLoRA-r16 (5.3B)** *(Ours)* | 116.4 GB / **108.4 GiB** | **Zero SSD** | **3.524** | **0.421** | **80.0%** | **72.0%** | — | — | — |
 | Uniform 1.50b 8D-VQ + E2E-KL Scalars (5.3A) *(Ours)* | 116.4 GB / 108.4 GiB | **Zero SSD** | 3.674 | 0.451 | 79.5% | 68.0% | — | — | — |
-| Uniform 1.50b 8D-VQ RMS (Zero-Shot) | 116.4 GB / 108.4 GiB | **Zero SSD** | 3.982 | 0.518 | 78.4% | 68.5% | *running* | *running* | **0.415** (zero drift) |
+| Uniform 1.50b 8D-VQ RMS (Zero-Shot) | 116.4 GB / 108.4 GiB | **Zero SSD** | 3.982 | 0.518 | 78.4% | 68.5% | **87.5%** (0% loop) | *running* | **0.415** (zero drift) |
 | Hot-96 + Cold Neuron-Prune-512 | 114.2 GB / 106.4 GiB | **Zero SSD** | 4.103 | 0.519 | 79.7% | 60.5% | — | — | — |
 | Static-144 Skip (NoRenorm) | 118.5 GB / 110.4 GiB | **Zero SSD** | 4.076 | 0.466 | 80.0% | 51.5% | — | — | — |
 | Static-144 Router Index Remap | 118.5 GB / 110.4 GiB | **Zero SSD** | 4.465 | 0.560 | 79.0% | 49.0% | — | — | — |
 | Hot-96 + Cold SVD r=192 | 109.1 GB / 101.6 GiB | **Zero SSD** | 4.764 | 0.701 | 75.8% | 56.0% | — | — | — |
 | Static-144 Skip (Renorm) | 118.5 GB / 110.4 GiB | **Zero SSD** | 5.024 | 0.646 | 77.9% | 42.5% | — | — | — |
 | Uniform 1.00b 8D-VQ (LS, $\beta=0.0$) | 82.4 GB / 76.7 GiB | **Zero SSD** | 12.383 | 1.795 | 52.4% | 35.5% | — | — | — |
-| Uniform 1.00b 8D-VQ (RMS, $\beta=1.0$) | 82.4 GB / 76.7 GiB | **Zero SSD** | **6.088** | **1.060** | **66.3%** | **55.0%** | — | — | — |
+| Uniform 1.00b 8D-VQ (RMS, $\beta=1.0$) | 82.4 GB / 76.7 GiB | **Zero SSD** | 6.088 | 1.060 | 66.3% | 55.0% | — | — | — |
+| **Uniform 1.00b 8D-VQ + E2E-KL (5.3C)** *(Ours)* | **82.4 GB / 76.7 GiB** | **Zero SSD** | **4.504** | **0.755** | **73.0%** | **64.0%** | — | — | — |
 
 ¹ K=64 3.5K long-doc result (PPL 2.637, KL 0.1659, 0–512: 0.1586 → 2048–3583: 0.1538) taken from run log; its GSM8K/multi-turn run was stopped when GPUs were reassigned.
 
