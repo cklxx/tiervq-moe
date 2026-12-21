@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cover EN Minimal</title>
+<style>
+  body { margin: 0; background: #FAFAF9; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="1250" height="500" viewBox="0 0 1250 500" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1250" height="500" fill="#FAFAF9"/>
+
+  <text x="108" y="132" font-size="17" font-weight="600" fill="#78716C" letter-spacing="2.5">LOCAL AI</text>
+
+  <text x="108" y="232" font-size="74" font-weight="700" fill="#1C1917" letter-spacing="-2">552B → 102 GB</text>
+
+  <text x="108" y="294" font-size="27" font-weight="400" fill="#44403C">Running DeepSeek-V4.1-Flash on a single 128 GB machine</text>
+
+  <!-- Scale: 1034px = 278.5 GiB -> 102 GiB = 379px, 128 GiB = 475px (x=583) -->
+  <rect x="108" y="362" width="1034" height="8" rx="4" fill="#E7E5E4"/>
+  <rect x="108" y="362" width="379" height="8" rx="4" fill="#1C1917"/>
+  <line x1="583" y1="348" x2="583" y2="384" stroke="#A8A29E" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+  <text x="108" y="408" font-size="16" font-weight="600" fill="#1C1917">TierVQ-MoE · 102 GiB</text>
+  <text x="583" y="408" text-anchor="middle" font-size="15" fill="#78716C">128 GiB unified RAM</text>
+  <text x="1142" y="408" text-anchor="end" font-size="15" fill="#A8A29E">Original MXFP4 · 278.5 GiB</text>
+</svg>
+</body>
+</html>
