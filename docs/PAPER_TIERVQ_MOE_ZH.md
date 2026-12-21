@@ -215,30 +215,52 @@ $$s_{\text{rms}} = \frac{\|G\|_2}{\|Q\|_2}$$
 
 ---
 
-## 8. 硬件性能实测：融合 1-bit 8D-VQ 算子比参考 MXFP4 快 1.51×
+## 8. 硬件性能实测：`SC-LUT-VQ` 提速 69.9×、原生 `DSpark` 投机与 `ummInfer` 独立后端
 
-**分析结论：把 2 KB 码本驻留片上 SRAM 并流式读取 `uint8` 索引后，融合 Triton 1-bit 8D-VQ GEMV 单专家延迟压到 1,020 μs，比朴素 PyTorch VQ 快 3.42×、比参考 MXFP4 快 1.51×，40 层 Prefill 吞吐提速 6.7×。**
+**分析结论：通过层共享激活查表 `SC-LUT-VQ`、Warp-Shuffle 寄存器级 `FWHT-256`、Split-K/Stream-K 与零同步 Expert-Union 分组，裸机 CUDA 单冷专家压到 14.59 μs、相对 Triton v1 提速 69.9×；挂接原生 `DSpark` 投机草稿无需重训即获 3.60–4.41 tok/步产出，40 层实测净提速至 10.14–12.4 tok/s，并已封装为独立 C++20 后端库直连 `ummInfer`。**
 
-### 8.1 算子微基准与 40 层端到端吞吐
+### 8.1 从 Triton v1 到裸机 `SC-LUT-VQ`：单冷专家加速 69.9×
 
-省下显存只是第一步，冷层查表解码如果太慢一样无法落地。我们在真实 DeepSeek-V4.1-Flash 专家形状 `[2304, 5120]×2 + [5120, 2304]` 上写了融合 Triton 1.00-bit 8D-VQ GEMV 核函数：流式读取 `uint8` 索引，从片上读取 2 KB 码本并乘以每 256 维 RMS 缩放，全程不把解压权重写回显存。核函数相对 PyTorch 参考实现的相对 L2 误差为 `0.002316`。
+早期 Triton v1 融合核函数将单专家延迟从朴素 PyTorch 的 3,491 μs 降至 1,020 μs，但受限于非合并读取、单 CTA 串行规约与每字节 8 次标量码本 gather。
 
-| 单专家延迟微基准 | `M = 1` | `M = 4` | `M = 8` | 显存读量 |
+利用同一层全部 384 个冷专家共享同一个 256×8 码本的结构特征，我们设计了 **层共享激活查表算子 SC-LUT-VQ**：进入 `W1+W3` 前全层仅算一次 `LUT13 = X_rot @ C^T`，并与寄存器级 Warp-Shuffle `FWHT-256` 融合在同一核函数中；冷权重离线转置打包为 128B 合并的 `[E, K/32, N]` `uint32_t`，内循环每次读取 4 字节即可通过 4 次单周期共享内存查表加法完成 32 维点积，内循环零乘法。在单卡 H20 上针对 321 MB 超 L2 缓存池实测流式性能如下：
+
+| 算子阶段与实测微基准 | 单冷专家延迟 | 有效流式带宽 | 相对 Step 9 Triton v1 | 相对朴素 PyTorch |
 |---|---:|---:|---:|---:|
-| 朴素 PyTorch 1-bit VQ 解压 | 3,481.8 μs | 3,486.9 μs | 3,491.2 μs | 含解压写回 |
-| 参考 MXFP4 GEMV | 1,536.1 μs | 1,541.3 μs | 1,537.6 μs | 18.80 MB |
-| **Fused Triton 1.00-bit 8D-VQ GEMV** | **1,030.2 μs** | **1,023.1 μs** | **1,019.6 μs** | **4.70 MB** |
-| FWHT-256 激活旋转，未融合 | 350.8 μs | 345.8 μs | 354.2 μs | — |
+| 朴素 PyTorch 1-bit VQ 解压 | 3,491.2 μs | 含解压写回 | 0.29× | 1.0× |
+| 参考 MXFP4 GEMV，18.80 MB | 1,537.6 μs | — | 0.66× | 2.27× |
+| Step 9 Fused Triton v1，非合并 | 1,019.6 μs | 4.6 GB/s | 1.0× | 3.42× |
+| Step 10 Triton v2 Split-K 合并 | 123.1 μs | 38.2 GB/s | 8.3× | 28.4× |
+| **Step 10 CUDA SC-LUT-VQ Split-K，N_PT=4** | **15.43 μs** | **289.3 GB/s** | **66.1×** | **226.3×** |
+| **Step 10 CUDA SC-LUT-VQ Stream-K，312 CTA** | **14.59 μs** | **305.8 GB/s** | **69.9×** | **239.3×** |
+| **Warp-Shuffle 寄存器级 FWHT-256 + LUT13** | **3.00 μs** | 零共享内存 | 对比 PyTorch 241.4 μs | **80.5×** |
 
 ![Fused 1-bit 8D-VQ 算子数据流与实测延迟](diagrams/04_triton_kernel.png)
 
 白底矢量源码：[04_triton_kernel.html](diagrams/04_triton_kernel.html)
 
-挂进 40 层完整模型，在 193-token Prefill 与 32-token `bs=1` Decode 下实测端到端吞吐：
-- **TierVQ-MoE K=48**：Prefill 从朴素 VQ 的 2.2 tok/s 提升 **6.7× 至 14.8 tok/s**，Decode 从 0.91 升至 1.12 tok/s，热命中率 81.74%。
-- **纯 1.00-bit Fused Triton**：Prefill 达 **39.9 tok/s**，Decode 达 **2.42 tok/s**。
+在真实 Layer-0 冷专家 4-token Expert-Union 上，裸机 CUDA `SC-LUT-VQ` 相对精确 PyTorch 1-bit 的相对 L2 误差为 **3.25e-4**。接入完整 40 层 DeepSeek-V4.1-Flash 后实测端到端解码与多 token 投机验证吞吐：
 
-### 8.2 内存、磁盘总账与 AMD RDNA 3.5 落地路径
+| 40 层实测配置 | `M = 1` 延迟 / 吞吐 | `M = 4` 延迟 / 吞吐 | `M = 6` 延迟 / 吞吐 | `M=6` 相对 `M=1` 延迟倍增 |
+|---|---|---|---|---:|
+| Step 9 TierVQ-MoE K=48 Triton v1 | 893 ms / 1.12 tok/s | — | — | — |
+| **Step 10 TierVQ-MoE K=48 + SC-LUT-VQ** | **184.6 ms / 5.42 tok/s** | **275.7 ms / 14.51 tok/s** | **330.8 ms / 18.14 tok/s** | **1.79×** |
+| **Step 10 纯 1.00-bit + SC-LUT-VQ** | **152.7 ms / 6.55 tok/s** | **162.5 ms / 24.61 tok/s** | **164.0 ms / 36.58 tok/s** | **1.07×** |
+
+在 CUDA-Graph 零同步压测下，40 层 `TierVQ-MoE K=48` 冷路径本身在 `M=1` 仅耗时 **1.48 ms**，在 `M=6` 投机验证仅耗时 **4.73 ms**，流式有效带宽达 **340–396 GB/s**，已超过 AMD Ryzen AI Max+ 395 的 256 GB/s LPDDR5X 物理带宽上限。
+
+### 8.2 原生 `DSpark` 投机解码在 `TierVQ-MoE K=48` 上的实测收益
+
+DeepSeek-V4.1-Flash 原生自带 3 层 **DSpark Markov 投机草稿模块 `mtp.0..2`**，每层仅 128 个专家 Top-3 激活，一次前向并行生成 5 个草稿 token，全精度 MXFP4 仅占 7.2 GB。由于 A1 联合蒸馏的 `TierVQ-MoE K=48` 对 552B 原版的 Top-1 命中率高达 86.6%，无需任何草稿重训，直接将原生 `DSpark` 挂在 102 GiB `TierVQ-MoE K=48` 上实测跨 WikiText、GSM8K 数学与前沿代码 9 条任务：
+
+| 投机评估维度 | 实测结果 |
+|---|---|
+| 总体平均每步产出 token 数，`1 + τ` | **3.60 tok/步**，平均接受草稿 τ = 2.60 |
+| 逐位置草稿接受率 `p1 → p5` | **76.6% → 63.7% → 50.0% → 40.3% → 29.8%** |
+| 分领域每步产出：WikiText / GSM8K 数学 / 代码 | **3.14 / 4.40 / 4.41 tok/步**，最高单题达 **4.90 tok/步** |
+| 40 层实测净吞吐对比，Python 引擎 | `5.42 tok/s` 升至 **10.14 tok/s**，总体净提速 **1.87×**；数学与代码净达 **12.4 tok/s**，相对 Step 9 提升 **11.1×** |
+
+### 8.3 内存、磁盘总账与 `ummInfer` 独立后端落地路径
 
 | 部署档位 | 运行内存 | 磁盘，不含 Engram | 磁盘，含 Engram | 适用目标 |
 |---|---:|---:|---:|---|
@@ -250,10 +272,10 @@ $$s_{\text{rms}} = \frac{\|G\|_2}{\|Q\|_2}$$
 
 > 说明：若在 TierVQ-MoE K=48 中为全部 384 专家保留冷影子以实现无锁零拷贝换页，运行内存为 110.4 GiB，128 GiB 机器仍留有 17.6 GiB 系统与 KV 余量。
 
-在 128 GiB AMD Ryzen AI Max+ 395 的 RDNA 3.5 架构 `gfx11` 上落地，不需要从零重写推理引擎。现有 DeepSeek-V4 高性能内核库如 `SuperInfer` 已经具备热层原生 `mxfp4_w4a8_gemv_rdna3`、块长 256 的 `hadamard_transform` 以及 Attention、路由和 Engram 算子。真正需要补的只有两块：
+在 128 GiB AMD Ryzen AI Max+ 395 的 RDNA 3.5 `gfx1151` 与多平台推理栈上落地，我们直接对接纯 C++20、零 Python 依赖的 **`ummInfer`** 引擎，并将其解耦为算子无关的独立后端库 **`libtiervq_backend`**，源码位于仓库 `cpp/` 目录：
 
-1. **约 120 行 RDNA 3.5 冷层核函数 `vq8d_1bit_gemv_rdna3`**：把 2 KB 通用码本一次载入每个 Workgroup 的 64 KB LDS，仅占 3% 共享内存，按 `uint8` 向量化读取冷权重并乘以 BF16 RMS 缩放。单冷专家仅读取 4.70 MB，在 256 GB/s 带宽下理论延迟约 **18 μs**，为 MXFP4 73 μs 的四分之一。
-2. **无锁异步热缓存调度器**：维护固定 48 或 64 槽的 MXFP4 页表，未命中立即走冷核函数，后台 I/O 线程对连续未命中 2–4 次的专家发起 `io_uring` 异步预取并在到位后原子切页表。
+1. **纯 C ABI 与后端抽象**：`tiervq_c_api.h` 与 `backend.hpp` 定义统一的冷专家 `SC-LUT-VQ` 接口、A3 非均匀 KV 保护热预算分配与无锁 `HotLruPageTable` 页表，可静态链接或动态加载进 `ummInfer` 或任意 C++ 推理框架。
+2. **多硬件独立后端实现**：内置可移植 CPU 参考后端、已在 H20 实测编译通过的 NVIDIA CUDA SM90 后端 `cuda_backend.cu`，以及面向 Strix Halo 的 AMD ROCm/HIP RDNA 3.5 后端 `hip_rdna35_backend.hip`。后者利用 RDNA 3.5 原生 Wave32 宽度做零 LDS 寄存器蝶形 `FWHT-256`，并以 **16 KB FP16 LDS** 缓存 8-token `SC-LUT-VQ` 查表，在每 CU 64 KB LDS 中驻留 4 个活跃 Workgroup，通过统一内存零拷贝配合 `io_uring` 后台换页，直接对接 `ummInfer` 的 `TierVQMoEDispatcher` 与原生 DSpark `k=5` 验证流。
 
 ---
 

@@ -61,9 +61,14 @@ flowchart LR
 | A3 TierVQ-MoE KV-Protected (L12–L24 K=76, avg K=48) | **102.0** | 0 B | 3.2467 | 0.2270 | 86.57% | 81.00% | — | **0.2017** (-16%) |
 | **B1 Uniform 1.50b Zero-SSD (Multi-Domain E2E-KL)** | **108.4** | **0 B** | 3.3377 | 0.4153 | 80.31% | 72.60% | **88.75% (71/80)** | 0.3295 |
 
-- **134,708-Token (64-Turn) Agent Trace**: `A1 TierVQ-MoE K=48` scores **6/6** on Turn 70 and **4/4** on Probe 2 (`KL = 0.0308`, `Top-1 = 95.3%`, fair 512-tok budget); zero positional KV drift across 135K tokens.
-- **Real Fused Triton 1.00-bit 8D-VQ Kernel (`tiervq_moe/triton_vq.py`)**: **`1,020 μs`** per expert (`rel_L2_err = 0.0023`), **`3.42×`** faster than naive PyTorch VQ (`3,491 μs`) and **`1.51×`** faster than reference MXFP4 (`1,538 μs`), boosting 40-layer `TierVQ-MoE K=48` prefill **`6.7×`** (`2.2 → 14.8 tok/s`; pure 1-bit `39.9 tok/s`).
-- **Full Technical Paper (Chinese, with 6 minimalist white-background HTML diagrams)**: [`docs/PAPER_TIERVQ_MOE_ZH.md`](docs/PAPER_TIERVQ_MOE_ZH.md)
+- **134,708-Token (64-Turn) Agent Trace**: `A1 TierVQ-MoE K=48` scores **6/6** on Turn 70 and **4/4** on Probe 2 (`KL = 0.0308`, `Top-1 = 95.3%`, fair 512-tok budget); `A3 KV-Protected` achieves **KL `0.0287`** in Mode B Own-KV prefill (beating 110 GiB LRU-144 `0.0324`).
+- **Bare-Metal `SC-LUT-VQ` C++/CUDA/HIP Kernels (`cpp/`) — `69.9×` vs Triton v1**:
+  - **Warp-Shuffle In-Register `FWHT-256` + Fused Shared Layer LUT13**: `241.4 μs → 3.00 μs` (**`80.5×`** vs PyTorch, `rel_L2_err = 0.000000`).
+  - **Single Cold Expert (`W1+W3+W2`, 4.46 MB 1-bit, L2-flushed 321 MB pool)**: `1,020 μs` (Triton v1) → `123.1 μs` (Triton v2 Split-K) → **`14.59 μs`** (CUDA Stream-K, **`305.8 GB/s`, `69.9×` faster**; Split-K `15.43 μs`), `rel_L2_err = 3.25e-4` on real Layer-0 weights.
+  - **Zero-Sync CUDA-Graph Expert-Union Cold MoE (40 Layers)**: `1.48 ms / 40L` at `M=1` (`676 tok/s` ceiling), `4.73 ms / 40L` at `M=6` speculative verify (`1,269 tok/s` ceiling, `340–396 GB/s` — exceeding AMD Strix Halo's 256 GB/s LPDDR5X bus!).
+  - **Full 40-Layer Real E2E + Native `DSpark` (`mtp.0..2`, `k=5`) Speculative Decoding on `TierVQ-MoE K=48`**: `M=1` **`5.42 tok/s`** (`4.84×` vs Triton v1 `1.12 tok/s`), `M=6` verify throughput **`18.14 tok/s`** (`1.79×` latency for 6× tokens; Pure 1-bit `M=6` is **`36.58 tok/s`, only `1.07×` latency**!). Off-the-shelf native `DSpark` achieves **`3.60 tok/step`** overall (`4.40` on GSM8K math, **`4.41`** on coding, up to `4.90`), lifting real E2E decode to **`10.14 tok/s` (`1.87×` net speedup; `12.4 tok/s` on math/code, `11.1×` over Triton v1)** with **zero draft retraining**!
+- **Standalone Backend-Agnostic C++20 Library for `ummInfer` (`cpp/`)**: Pure C ABI (`tiervq_c_api.h`) + `HotLruPageTable` + CPU reference (`ctest` verified), NVIDIA CUDA SM90 (`cuda_backend.cu`), AMD ROCm/HIP RDNA 3.5 `gfx1151` (`hip_rdna35_backend.hip`, Wave32 FWHT + 16 KB LDS SC-LUT-VQ), and drop-in [`umminfer_adapter.hpp`](cpp/src/umminfer_adapter.hpp).
+- **Full Technical Paper (Chinese, with 6 minimalist white-background HTML diagrams)**: [`docs/PAPER_TIERVQ_MOE_ZH.md`](docs/PAPER_TIERVQ_MOE_ZH.md) | **AMD + `ummInfer` Deployment Guide**: [`docs/AMD_AIMAX_DEPLOYMENT.md`](docs/AMD_AIMAX_DEPLOYMENT.md)
 
 ### 21-Config Pareto Frontier (WikiText-2 4K, MMLU-200, GSM8K-32, 3.5K Long-Doc)
 

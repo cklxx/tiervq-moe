@@ -182,3 +182,32 @@ def test_fused_vq8d_1bit_linear_matches_reference():
     w_ref = (cb[q_u8.long()].reshape(N, K // 256, 256) * s_bf16.unsqueeze(-1)).reshape(N, K)
     y_ref = F.linear(x.float(), w_ref.float())
     assert torch.allclose(y_fused, y_ref, atol=1e-3, rtol=1e-3)
+
+
+def test_coalesced_u32_packing_and_splitk_fallback():
+    from tiervq_moe.triton_vq import (
+        fused_vq8d_1bit_splitk_linear,
+        pack_coalesced_u32,
+        triton_fwht256,
+    )
+
+    torch.manual_seed(6)
+    M, K, N = 3, 512, 64
+    cb = torch.randn(256, 8, dtype=torch.float32)
+    q_u8 = torch.randint(0, 256, (N, K // 8), dtype=torch.uint8)
+    s_bf16 = torch.rand(N, K // 256, dtype=torch.bfloat16) + 0.1
+    x = torch.randn(M, K, dtype=torch.bfloat16)
+
+    x_rot = triton_fwht256(x)
+    assert torch.allclose(x_rot.float(), fwht_lastdim(x.float(), 256), atol=1e-2)
+
+    q_u32, s_t = pack_coalesced_u32(q_u8, s_bf16)
+    assert q_u32.shape == (K // 32, N) and q_u32.dtype == torch.int32
+    assert s_t.shape == (K // 256, N)
+
+    y_sk = fused_vq8d_1bit_splitk_linear(
+        x_rot, q_u8.transpose(0, 1).contiguous(), s_t, cb, block_n=64, split_k=2
+    )
+    w_ref = (cb[q_u8.long()].reshape(N, K // 256, 256) * s_bf16.float().unsqueeze(-1)).reshape(N, K)
+    y_ref = F.linear(x_rot.float(), w_ref.float())
+    assert torch.allclose(y_sk, y_ref, atol=1e-3, rtol=1e-3)
