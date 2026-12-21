@@ -49,6 +49,24 @@ flowchart LR
 
 ## Headline Results on DeepSeek-V4.1-Flash 552B
 
+### Large-Sample & Limit-Ablation Results (MMLU-500, Full GSM8K-80, 135K Agent Trace & Fused Triton Kernel)
+
+| Method | Memory (GiB) | Extra Deploy Bytes | Wiki PPL ↓ | KL vs 552B ↓ | Top-1 ↑ | **MMLU-500 ↑** | **GSM8K-80 ↑** | 3.5K Long KL ↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Exact 552B MXFP4 (Teacher)** | 278.5 | — | 2.9657 | 0.0000 | 100.0% | **83.60%** | 87.50% (70/80) | 0.0000 |
+| **A1 TierVQ-MoE K=48 (Joint E2E-KL)** | **102.0** | **0 B** | **2.9043** | **0.2098** | **86.55%** | **81.80%** | **90.00% (72/80)** | **0.1940** |
+| **A4 3-Tier Pyramid (Hot48 + Warm96 1.5b + Cold240 1.0b)** | **110.9** | **0 B** | **3.0926** | **0.1428** | **89.53%** | 81.20% | — | **0.1427** |
+| **B3 TierVQ-MoE K=64 (Zero-Shot)** | **110.4** | **0 B** | 3.1934 | 0.1906 | 87.84% | **82.60%** | — | 0.1659 |
+| A2 TierVQ-MoE K=48 (Async NVMe Delay = 0 / 2 / 8 tok) | **102.0** | 0 B | 3.223 / 3.287 / 3.414 | 0.229 / 0.244 / 0.287 | 86.5 / 85.6 / 84.5% | **82.2 / 80.4 / 79.0%** | — | — |
+| A3 TierVQ-MoE KV-Protected (L12–L24 K=76, avg K=48) | **102.0** | 0 B | 3.2467 | 0.2270 | 86.57% | 81.00% | — | **0.2017** (-16%) |
+| **B1 Uniform 1.50b Zero-SSD (Multi-Domain E2E-KL)** | **108.4** | **0 B** | 3.3377 | 0.4153 | 80.31% | 72.60% | **88.75% (71/80)** | 0.3295 |
+
+- **134,708-Token (64-Turn) Agent Trace**: `A1 TierVQ-MoE K=48` scores **6/6** on Turn 70 and **4/4** on Probe 2 (`KL = 0.0308`, `Top-1 = 95.3%`, fair 512-tok budget); zero positional KV drift across 135K tokens.
+- **Real Fused Triton 1.00-bit 8D-VQ Kernel (`tiervq_moe/triton_vq.py`)**: **`1,020 μs`** per expert (`rel_L2_err = 0.0023`), **`3.42×`** faster than naive PyTorch VQ (`3,491 μs`) and **`1.51×`** faster than reference MXFP4 (`1,538 μs`), boosting 40-layer `TierVQ-MoE K=48` prefill **`6.7×`** (`2.2 → 14.8 tok/s`; pure 1-bit `39.9 tok/s`).
+- **Full Technical Paper (Chinese, with 6 minimalist white-background HTML diagrams)**: [`docs/PAPER_TIERVQ_MOE_ZH.md`](docs/PAPER_TIERVQ_MOE_ZH.md)
+
+### 21-Config Pareto Frontier (WikiText-2 4K, MMLU-200, GSM8K-32, 3.5K Long-Doc)
+
 All methods evaluated identically on held-out **WikiText-2 (4,096 tok)**, **200-question stratified MMLU**, **GSM8K-32** (greedy multi-step CoT), and **4 × 3,584-token cross-domain long-horizon drift**:
 
 | Method | Memory (GB / GiB) | SSD Usage | Wiki PPL ↓ | KL vs 552B ↓ | Top-1 ↑ | MMLU-200 ↑ | GSM8K-32 ↑ | 6×6 MultiTurn ↑ | 3.5K Long KL ↓ |

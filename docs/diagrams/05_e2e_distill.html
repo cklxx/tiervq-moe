@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>零字节 40 层端到端 Logit-KL 蒸馏</title>
+<style>
+  body { margin: 0; background: #FFFFFF; font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; display: flex; justify-content: center; padding: 24px 28px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="920" height="260" viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="260" fill="#FFFFFF"/>
+
+  <text x="16" y="30" font-size="17" font-weight="700" fill="#111827">零字节自蒸馏：为什么逐层 MSE 必败，端到端 Logit-KL 才有效</text>
+  <line x1="16" y1="42" x2="904" y2="42" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Failed path -->
+  <rect x="20" y="66" width="880" height="64" rx="6" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+  <text x="38" y="92" font-size="14" font-weight="700" fill="#9F1239">失败路径：逐层局部 MSE</text>
+  <text x="38" y="114" font-size="12.5" fill="#881337">① 全局 MSE 被 pos=0 BOS 范数（大 100–500×）劫持，PPL 恶化至 8.213　　② 去 BOS 后相对 MSE 把 γ 压回 0.72，重触发 LS 塌陷</text>
+
+  <!-- Winning path -->
+  <rect x="20" y="150" width="880" height="90" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="38" y="176" font-size="14.5" font-weight="700" fill="#1E3A8A">有效路径：40 层出口 Top-32 Logit-KL + 离线零字节折叠（49K 多域零泄漏 token）</text>
+
+  <rect x="38" y="190" width="212" height="36" rx="4" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="144" y="213" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">仅训 226K 标量 + Shared LoRA</text>
+
+  <line x1="250" y1="208" x2="278" y2="208" stroke="#1D4ED8" stroke-width="2"/>
+  <polygon points="278,203 288,208 278,213" fill="#1D4ED8"/>
+
+  <rect x="288" y="190" width="216" height="36" rx="4" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="396" y="213" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">出口 KL：γ 稳在 1.001 ± 0.025</text>
+
+  <line x1="504" y1="208" x2="532" y2="208" stroke="#1D4ED8" stroke-width="2"/>
+  <polygon points="532,203 542,208 532,213" fill="#1D4ED8"/>
+
+  <rect x="542" y="190" width="340" height="36" rx="4" fill="#1D4ED8"/>
+  <text x="712" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">折叠 W←W+BA（0 字节）：PPL 2.904 · GSM8K 90%</text>
+</svg>
+</body>
+</html>

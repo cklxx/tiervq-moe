@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>TierVQ-MoE 分层路由与异步换页</title>
+<style>
+  body { margin: 0; background: #FFFFFF; font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; display: flex; justify-content: center; padding: 24px 28px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="920" height="360" viewBox="0 0 920 360" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="360" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="16" y="30" font-size="17" font-weight="700" fill="#111827">TierVQ-MoE 单层执行路径：0% 专家跳过，0 ms 磁盘等待</text>
+  <line x1="16" y1="42" x2="904" y2="42" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Input & Router -->
+  <rect x="20" y="132" width="128" height="76" rx="6" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="84" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#1F2937">Top-6 Router</text>
+  <text x="84" y="186" text-anchor="middle" font-size="12" fill="#4B5563">权重不重归一化</text>
+
+  <!-- Split arrows -->
+  <path d="M 148 170 L 200 170 L 200 94 L 246 94" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+  <polygon points="246,89 256,94 246,99" fill="#1D4ED8"/>
+
+  <path d="M 148 170 L 246 170" fill="none" stroke="#B45309" stroke-width="1.8"/>
+  <polygon points="246,165 256,170 246,175" fill="#B45309"/>
+
+  <path d="M 148 170 L 200 170 L 200 246 L 246 246" fill="none" stroke="#0369A1" stroke-width="1.8"/>
+  <polygon points="246,241 256,246 246,251" fill="#0369A1"/>
+
+  <!-- Tier 1: Hot (Most prominent) -->
+  <rect x="256" y="62" width="380" height="64" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="274" y="88" font-size="15" font-weight="700" fill="#1E3A8A">热层 · 48 槽原生 MXFP4</text>
+  <text x="274" y="110" font-size="12.5" fill="#374151">命中直接计算，无精度损失（18.80 MB/专家）</text>
+  <text x="618" y="100" text-anchor="end" font-size="18" font-weight="800" fill="#1D4ED8">71.5%</text>
+
+  <!-- Tier 2: Warm -->
+  <rect x="256" y="138" width="380" height="64" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+  <text x="274" y="164" font-size="14.5" font-weight="700" fill="#92400E">温层 · 96 槽 1.50-bit 8D-VQ</text>
+  <text x="274" y="186" font-size="12.5" fill="#374151">次高频常驻内存，16 KB 通用码本（6.84 MB/专家）</text>
+  <text x="618" y="176" text-anchor="end" font-size="17" font-weight="700" fill="#B45309">16.8%</text>
+
+  <!-- Tier 3: Cold -->
+  <rect x="256" y="214" width="380" height="64" rx="6" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8"/>
+  <text x="274" y="240" font-size="14.5" font-weight="700" fill="#0C4A6E">冷层 · 240 槽 1.00-bit 8D-VQ</text>
+  <text x="274" y="262" font-size="12.5" fill="#374151">全长尾兜底，2 KB 片上码本（4.70 MB，读量 1/4）</text>
+  <text x="618" y="252" text-anchor="end" font-size="17" font-weight="700" fill="#0369A1">11.8%</text>
+
+  <!-- Merge arrows -->
+  <path d="M 636 94 L 686 94 L 686 170 L 732 170" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+  <path d="M 636 170 L 732 170" fill="none" stroke="#B45309" stroke-width="1.8"/>
+  <path d="M 636 246 L 686 246 L 686 170 L 732 170" fill="none" stroke="#0369A1" stroke-width="1.8"/>
+  <polygon points="732,165 742,170 732,175" fill="#1D4ED8"/>
+
+  <!-- Output -->
+  <rect x="742" y="132" width="158" height="76" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="821" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A8A">完整 Top-6 累加</text>
+  <text x="821" y="186" text-anchor="middle" font-size="12" fill="#1D4ED8">+ Shared Expert</text>
+
+  <!-- Async NVMe loop at bottom -->
+  <path d="M 446 278 L 446 322 L 180 322 L 180 78 L 246 78" fill="none" stroke="#047857" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <polygon points="246,73 256,78 246,83" fill="#047857"/>
+  <rect x="236" y="305" width="420" height="32" rx="4" fill="#ECFDF5" stroke="#059669" stroke-width="1.2"/>
+  <text x="446" y="325" text-anchor="middle" font-size="12.5" font-weight="600" fill="#065F46">后台异步 NVMe 换页：连续未命中 2–4 次换入热槽，不阻塞主路</text>
+</svg>
+</body>
+</html>

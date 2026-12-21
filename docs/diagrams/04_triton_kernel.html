@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Fused 1-bit 8D-VQ 算子数据流与实测延迟</title>
+<style>
+  body { margin: 0; background: #FFFFFF; font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; display: flex; justify-content: center; padding: 24px 28px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="920" height="340" viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="340" fill="#FFFFFF"/>
+
+  <text x="16" y="30" font-size="17" font-weight="700" fill="#111827">Fused 1.00-bit 8D-VQ 算子：片上 2 KB 码本流式查表，单专家快于 MXFP4</text>
+  <line x1="16" y1="42" x2="904" y2="42" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Top: 4-stage pipeline -->
+  <rect x="20" y="68" width="150" height="72" rx="5" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="95" y="97" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">1. FWHT-256</text>
+  <text x="95" y="119" text-anchor="middle" font-size="12" fill="#4B5563">激活正交旋转</text>
+
+  <line x1="170" y1="104" x2="206" y2="104" stroke="#1D4ED8" stroke-width="2"/>
+  <polygon points="206,99 216,104 206,109" fill="#1D4ED8"/>
+
+  <!-- Core fused step -->
+  <rect x="216" y="60" width="276" height="88" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="354" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A8A">2. 流式读 uint8 + 片上查表</text>
+  <text x="354" y="107" text-anchor="middle" font-size="12" fill="#374151">读 4.70 MB 索引（MXFP4 的 1/4）</text>
+  <text x="354" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">2 KB 通用码本常驻 L1 / RDNA 3.5 LDS</text>
+
+  <line x1="492" y1="104" x2="528" y2="104" stroke="#1D4ED8" stroke-width="2"/>
+  <polygon points="528,99 538,104 528,109" fill="#1D4ED8"/>
+
+  <rect x="538" y="68" width="164" height="72" rx="5" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="620" y="97" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1F2937">3. 乘 RMS 缩放</text>
+  <text x="620" y="119" text-anchor="middle" font-size="12" fill="#4B5563">每 256 维 FP32 累加</text>
+
+  <line x1="702" y1="104" x2="738" y2="104" stroke="#1D4ED8" stroke-width="2"/>
+  <polygon points="738,99 748,104 738,109" fill="#1D4ED8"/>
+
+  <rect x="748" y="68" width="152" height="72" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <text x="824" y="97" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E3A8A">4. 直接输出</text>
+  <text x="824" y="119" text-anchor="middle" font-size="12" fill="#1D4ED8">零解压权重写回显存</text>
+
+  <!-- Bottom: Clean 3-bar latency comparison -->
+  <text x="20" y="186" font-size="13.5" font-weight="700" fill="#111827">单专家微基准延迟（真实形状 [2304,5120]×2 + [5120,2304]，M = 8，越短越快）</text>
+
+  <!-- Bar 1: Naive PyTorch 3491 us -> width 520 -->
+  <text x="20" y="220" font-size="12.5" fill="#4B5563">朴素 PyTorch 1-bit VQ</text>
+  <rect x="210" y="204" width="520" height="22" rx="3" fill="#D1D5DB"/>
+  <text x="740" y="220" font-size="13" font-weight="700" fill="#4B5563">3,491 μs</text>
+
+  <!-- Bar 2: MXFP4 1538 us -> width 229 -->
+  <text x="20" y="256" font-size="12.5" fill="#374151">参考 MXFP4（18.80 MB）</text>
+  <rect x="210" y="240" width="229" height="22" rx="3" fill="#9CA3AF"/>
+  <text x="449" y="256" font-size="13" font-weight="700" fill="#374151">1,538 μs</text>
+
+  <!-- Bar 3: Fused Triton 1020 us -> width 152 (Primary highlight) -->
+  <text x="20" y="292" font-size="13" font-weight="700" fill="#1D4ED8">Fused Triton 1-bit（4.70 MB）</text>
+  <rect x="210" y="276" width="152" height="24" rx="3" fill="#1D4ED8"/>
+  <text x="372" y="293" font-size="13.5" font-weight="800" fill="#1D4ED8">1,020 μs（比朴素快 3.42×，比 MXFP4 快 1.51×）</text>
+
+  <text x="20" y="326" font-size="11.5" fill="#6B7280">端到端 40 层实测：TierVQ K=48 Prefill 从 2.2 提至 14.8 tok/s（6.7×）；纯 1-bit 达 39.9 tok/s。</text>
+</svg>
+</body>
+</html>

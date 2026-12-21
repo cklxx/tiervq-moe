@@ -1,0 +1,20 @@
+{
+  "mmlu_500": {
+    "name": "0_Exact_552B_MXFP4_MMLU500 (299GB)",
+    "ppl": 2.9657,
+    "nll": 1.0871,
+    "kl_vs_552b": 0.0,
+    "top1_agree": 100.0,
+    "mmlu_acc": 83.6,
+    "mmlu_acc_sp": 83.6,
+    "mmlu_acc_no": 83.0,
+    "wall_s": 868.6
+  },
+  "gsm8k_80": {
+    "gsm8k_acc": 87.5,
+    "gsm8k_correct": "70/80",
+    "loop_rate": 2.5,
+    "avg_len": 216.7,
+    "wall_s": 10650.5
+  }
+}

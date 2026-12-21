@@ -1,0 +1,45 @@
+[
+  {
+    "name": "A1_TierVQ_K48_JointE2EKL_MMLU500 (102GiB)",
+    "ppl": 2.9043,
+    "nll": 1.0662,
+    "kl_vs_552b": 0.20984,
+    "top1_agree": 86.55,
+    "mmlu_acc": 81.8,
+    "mmlu_acc_sp": 81.8,
+    "mmlu_acc_no": 81.6,
+    "wall_s": 2652.5,
+    "hot_hit_rate": 71.36,
+    "long_drift_3p5k": {
+      "0_512": {
+        "ppl": 2.58,
+        "kl": 0.1911,
+        "top1": 87.65
+      },
+      "512_1024": {
+        "ppl": 2.544,
+        "kl": 0.2,
+        "top1": 87.21
+      },
+      "1024_2048": {
+        "ppl": 1.681,
+        "kl": 0.1957,
+        "top1": 90.58
+      },
+      "2048_3583": {
+        "ppl": 2.718,
+        "kl": 0.1919,
+        "top1": 86.86
+      },
+      "overall_ppl": 2.329,
+      "overall_kl": 0.194
+    },
+    "gsm8k_80": {
+      "gsm8k_acc": 90.0,
+      "gsm8k_correct": "72/80",
+      "loop_rate": 2.5,
+      "avg_len": 232.8,
+      "wall_s": 20471.9
+    }
+  }
+]

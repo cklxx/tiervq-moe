@@ -1,0 +1,95 @@
+{
+  "kernel_microbench": {
+    "kernel_correctness": {
+      "max_abs_err": 0.0185,
+      "rel_l2_err": 0.002316
+    },
+    "batches": {
+      "M=1": {
+        "fwht_256_us": 350.8,
+        "mxfp4_expert_us": 1536.1,
+        "mxfp4_eff_gbs": 12.2,
+        "naive_pytorch_vq_us": 3481.8,
+        "fused_triton_vq_us": 1030.2,
+        "fused_triton_eff_gbs": 4.6,
+        "triton_speedup_vs_naive": 3.38,
+        "triton_speedup_vs_mxfp4": 1.49
+      },
+      "M=4": {
+        "fwht_256_us": 345.8,
+        "mxfp4_expert_us": 1541.3,
+        "mxfp4_eff_gbs": 12.2,
+        "naive_pytorch_vq_us": 3486.9,
+        "fused_triton_vq_us": 1023.1,
+        "fused_triton_eff_gbs": 4.6,
+        "triton_speedup_vs_naive": 3.41,
+        "triton_speedup_vs_mxfp4": 1.51
+      },
+      "M=8": {
+        "fwht_256_us": 354.2,
+        "mxfp4_expert_us": 1537.6,
+        "mxfp4_eff_gbs": 12.2,
+        "naive_pytorch_vq_us": 3491.2,
+        "fused_triton_vq_us": 1019.6,
+        "fused_triton_eff_gbs": 4.6,
+        "triton_speedup_vs_naive": 3.42,
+        "triton_speedup_vs_mxfp4": 1.51
+      }
+    }
+  },
+  "e2e_40layer": [
+    {
+      "name": "TierVQ_K48_NaivePyTorchVQ",
+      "prefill_tokens": 193,
+      "prefill_tps": 2.2,
+      "decode_tokens": 32,
+      "decode_tps_bs1": 0.91,
+      "vram_alloc_gib": [
+        46.19,
+        67.3
+      ],
+      "vram_peak_gib": [
+        46.31,
+        67.39
+      ],
+      "total_vram_alloc_gib": 113.49,
+      "promotions": 4015,
+      "hot_hit_rate": 81.74
+    },
+    {
+      "name": "TierVQ_K48_FusedTritonVQ",
+      "prefill_tokens": 193,
+      "prefill_tps": 14.8,
+      "decode_tokens": 32,
+      "decode_tps_bs1": 1.12,
+      "vram_alloc_gib": [
+        46.19,
+        67.3
+      ],
+      "vram_peak_gib": [
+        46.31,
+        67.39
+      ],
+      "total_vram_alloc_gib": 113.49,
+      "promotions": 4006,
+      "hot_hit_rate": 81.74,
+      "nvme_promo_mb_total": 75312.8
+    },
+    {
+      "name": "Uniform_1.00b_FusedTritonVQ",
+      "prefill_tokens": 193,
+      "prefill_tps": 39.9,
+      "decode_tokens": 32,
+      "decode_tps_bs1": 2.42,
+      "vram_alloc_gib": [
+        46.19,
+        67.3
+      ],
+      "vram_peak_gib": [
+        46.31,
+        67.39
+      ],
+      "total_vram_alloc_gib": 113.49
+    }
+  ]
+}

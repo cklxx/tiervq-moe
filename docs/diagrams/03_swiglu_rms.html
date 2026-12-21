@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>SwiGLU 三次方能量塌陷与 RMS 缩放修复</title>
+<style>
+  body { margin: 0; background: #FFFFFF; font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; display: flex; justify-content: center; padding: 24px 28px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="920" height="270" viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="270" fill="#FFFFFF"/>
+
+  <text x="16" y="30" font-size="17" font-weight="700" fill="#111827">为什么 1-bit 必须改用 RMS 缩放：消除 SwiGLU 三次方幅值衰减</text>
+  <line x1="16" y1="42" x2="904" y2="42" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Row 1: LS Failure -->
+  <text x="16" y="102" font-size="14" font-weight="700" fill="#BE123C">传统 LS（β=0）</text>
+  <rect x="150" y="72" width="180" height="52" rx="5" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+  <text x="240" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#9F1239">单矩阵模长 × 0.85</text>
+  <text x="240" y="114" text-anchor="middle" font-size="11.5" fill="#881337">s_ls = cos(G,Q)·‖G‖/‖Q‖</text>
+
+  <line x1="330" y1="98" x2="372" y2="98" stroke="#E11D48" stroke-width="1.8"/>
+  <polygon points="372,93 382,98 372,103" fill="#E11D48"/>
+
+  <rect x="382" y="72" width="218" height="52" rx="5" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+  <text x="491" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#9F1239">SwiGLU 三矩阵连乘</text>
+  <text x="491" y="114" text-anchor="middle" font-size="11.5" fill="#881337">输出相对范数跌至 0.558（丢 44%）</text>
+
+  <line x1="600" y1="98" x2="642" y2="98" stroke="#E11D48" stroke-width="1.8"/>
+  <polygon points="642,93 652,98 642,103" fill="#E11D48"/>
+
+  <rect x="652" y="72" width="248" height="52" rx="5" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+  <text x="776" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#9F1239">PPL 12.383 · MMLU 35.5%</text>
+  <text x="776" y="114" text-anchor="middle" font-size="11.5" fill="#881337">40 层残差流幅值严重塌陷</text>
+
+  <!-- Row 2: RMS Fix (Primary prominent) -->
+  <text x="16" y="196" font-size="14" font-weight="700" fill="#1D4ED8">RMS 缩放（β=1）</text>
+  <rect x="150" y="166" width="180" height="52" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="240" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">单矩阵范数 100% 守恒</text>
+  <text x="240" y="208" text-anchor="middle" font-size="11.5" fill="#1D4ED8">s_rms = ‖G‖ / ‖Q‖</text>
+
+  <line x1="330" y1="192" x2="372" y2="192" stroke="#1D4ED8" stroke-width="2.2"/>
+  <polygon points="372,187 382,192 372,197" fill="#1D4ED8"/>
+
+  <rect x="382" y="166" width="218" height="52" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <text x="491" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">SwiGLU 门控尺度不变</text>
+  <text x="491" y="208" text-anchor="middle" font-size="11.5" fill="#1D4ED8">0 额外字节 · 0 额外推理计算</text>
+
+  <line x1="600" y1="192" x2="642" y2="192" stroke="#1D4ED8" stroke-width="2.2"/>
+  <polygon points="642,187 652,192 642,197" fill="#1D4ED8"/>
+
+  <rect x="652" y="166" width="248" height="52" rx="5" fill="#1D4ED8"/>
+  <text x="776" y="189" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">PPL 6.088 · MMLU 55.0%</text>
+  <text x="776" y="208" text-anchor="middle" font-size="11.5" fill="#DBEAFE">仅改离线标量：PPL 降 51%，MMLU +19.5</text>
+
+  <text x="16" y="252" font-size="11.5" fill="#6B7280">测试条件：同一套 76.7 GiB 纯 1.00-bit 8D-VQ 模型（无热层、无 SSD、无蒸馏），唯一变量为离线组缩放系数 β。</text>
+</svg>
+</body>
+</html>

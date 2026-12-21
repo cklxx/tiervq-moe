@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>128 GiB 单机统一内存分配对比</title>
+<style>
+  body { margin: 0; background: #FFFFFF; font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; display: flex; justify-content: center; padding: 24px 28px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="920" height="300" viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="300" fill="#FFFFFF"/>
+
+  <text x="16" y="30" font-size="17" font-weight="700" fill="#111827">运行内存对比：278.5 GiB 原版 vs 128 GiB 单机可用方案</text>
+  <line x1="16" y1="42" x2="904" y2="42" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Scale: x=200 is 0 GiB, 2.35 px per GiB -> 278.5 GiB = 654px (x=854), 128 GiB = 301px (x=501) -->
+  <!-- 128 GiB Limit Line -->
+  <line x1="501" y1="58" x2="501" y2="255" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="501" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#DC2626">128 GiB 硬件上限</text>
+
+  <!-- Row 1: Exact 552B -->
+  <text x="16" y="96" font-size="13.5" font-weight="600" fill="#374151">原版 552B MXFP4</text>
+  <rect x="200" y="74" width="22" height="34" fill="#6B7280"/>
+  <rect x="222" y="74" width="632" height="34" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="538" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#374151">384 路由专家 MXFP4 · 269.0 GiB（超出单机 2.2×）</text>
+  <text x="862" y="96" font-size="13" font-weight="700" fill="#374151">278.5</text>
+
+  <!-- Row 2: TierVQ K=48 (102 GiB) -->
+  <text x="16" y="158" font-size="13.5" font-weight="700" fill="#1E3A8A">TierVQ K=48（A1）</text>
+  <rect x="200" y="136" width="22" height="34" fill="#4B5563"/>
+  <rect x="222" y="136" width="79" height="34" fill="#1D4ED8"/>
+  <rect x="301" y="136" width="139" height="34" fill="#0284C7"/>
+  <rect x="440" y="136" width="61" height="34" fill="#F3F4F6" stroke="#D1D5DB" stroke-dasharray="3,2"/>
+  <text x="261" y="157" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">热 33.6</text>
+  <text x="370" y="157" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">冷 1.0b · 58.9 GiB</text>
+  <text x="470" y="157" text-anchor="middle" font-size="11" fill="#4B5563">余 26G</text>
+  <text x="515" y="158" font-size="13" font-weight="700" fill="#1D4ED8">102.0 GiB · PPL 2.904 · GSM8K 90.0%</text>
+
+  <!-- Row 3: 3-Tier A4 (110.9 GiB) -->
+  <text x="16" y="220" font-size="13.5" font-weight="700" fill="#111827">三层金字塔（A4）</text>
+  <rect x="200" y="198" width="22" height="34" fill="#4B5563"/>
+  <rect x="222" y="198" width="79" height="34" fill="#1D4ED8"/>
+  <rect x="301" y="198" width="53" height="34" fill="#D97706"/>
+  <rect x="354" y="198" width="107" height="34" fill="#0284C7"/>
+  <rect x="461" y="198" width="40" height="34" fill="#F3F4F6" stroke="#D1D5DB" stroke-dasharray="3,2"/>
+  <text x="261" y="219" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">热 33.6</text>
+  <text x="327" y="219" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">温 22.5</text>
+  <text x="407" y="219" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">冷 45.3</text>
+  <text x="481" y="219" text-anchor="middle" font-size="10.5" fill="#4B5563">余 17G</text>
+  <text x="515" y="220" font-size="13" font-weight="700" fill="#111827">110.9 GiB · 零样本 KL 0.1428 · Top-1 89.5%</text>
+
+  <!-- Minimal footnote -->
+  <text x="16" y="290" font-size="11.5" fill="#6B7280">注：深灰块为非专家主干 9.5 GiB；外挂 Engram 189 GiB 通过 CPU/NVMe mmap 按 token 查表，不占核心运行内存。</text>
+</svg>
+</body>
+</html>

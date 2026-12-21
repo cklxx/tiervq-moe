@@ -166,3 +166,19 @@ def test_memory_plan_matches_552b_budget():
     assert 109.0 <= plan_64["total_model_gib"] <= 112.0
     assert plan_48["headroom_on_128gib"] >= 25.0
     assert plan_48_all["headroom_on_128gib"] >= 17.0
+
+
+def test_fused_vq8d_1bit_linear_matches_reference():
+    from tiervq_moe.triton_vq import fused_vq8d_1bit_linear
+
+    torch.manual_seed(5)
+    M, K, N = 4, 512, 64
+    cb = torch.randn(256, 8, dtype=torch.bfloat16)
+    q_u8 = torch.randint(0, 256, (N, K // 8), dtype=torch.uint8)
+    s_bf16 = torch.rand(N, K // 256, dtype=torch.bfloat16) + 0.1
+    x = torch.randn(M, K, dtype=torch.bfloat16)
+
+    y_fused = fused_vq8d_1bit_linear(x, q_u8, s_bf16, cb)
+    w_ref = (cb[q_u8.long()].reshape(N, K // 256, 256) * s_bf16.unsqueeze(-1)).reshape(N, K)
+    y_ref = F.linear(x.float(), w_ref.float())
+    assert torch.allclose(y_fused, y_ref, atol=1e-3, rtol=1e-3)
