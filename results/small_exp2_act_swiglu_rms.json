@@ -1,0 +1,214 @@
+{
+  "diagnostic": {
+    "layer_rms_ratio_mean": 0.7803,
+    "layer_rms_ratio_min": 0.6439,
+    "layer_rms_ratio_max": 0.9202,
+    "layer_cos_mean": 0.7335,
+    "per_layer_rms_ratio": [
+      0.6439,
+      0.6756,
+      0.6942,
+      0.697,
+      0.7158,
+      0.7117,
+      0.7299,
+      0.7184,
+      0.7697,
+      0.7745,
+      0.7764,
+      0.7788,
+      0.775,
+      0.7523,
+      0.7665,
+      0.786,
+      0.7919,
+      0.7981,
+      0.7676,
+      0.6759,
+      0.788,
+      0.8063,
+      0.8173,
+      0.7891,
+      0.8022,
+      0.7524,
+      0.8535,
+      0.8809,
+      0.8276,
+      0.8726,
+      0.893,
+      0.9202,
+      0.9049,
+      0.8102,
+      0.861,
+      0.8796,
+      0.7173,
+      0.678,
+      0.7561,
+      0.804
+    ],
+    "per_layer_cos": [
+      0.855,
+      0.8118,
+      0.7902,
+      0.785,
+      0.7636,
+      0.7688,
+      0.752,
+      0.7867,
+      0.7144,
+      0.708,
+      0.7026,
+      0.7066,
+      0.71,
+      0.736,
+      0.7168,
+      0.7005,
+      0.6908,
+      0.6872,
+      0.7125,
+      0.8462,
+      0.6937,
+      0.6816,
+      0.6729,
+      0.6899,
+      0.6832,
+      0.7198,
+      0.6462,
+      0.6263,
+      0.6723,
+      0.6322,
+      0.6177,
+      0.6091,
+      0.6095,
+      0.6808,
+      0.6471,
+      0.6373,
+      0.9351,
+      0.9669,
+      0.9825,
+      0.9903
+    ]
+  },
+  "pure_1bit_76gib": [
+    {
+      "name": "1b_0_Baseline_StaticWeightRMS (beta=1.0)",
+      "ppl": 6.0625,
+      "kl": 1.0599,
+      "top1": 66.34
+    },
+    {
+      "name": "1b_1_LayerOutputRMS (40 scalars)",
+      "ppl": 6.5625,
+      "kl": 1.0992,
+      "top1": 65.95
+    },
+    {
+      "name": "1b_2_PerExpertOutputRMS (shrunk tau=8)",
+      "ppl": 6.0312,
+      "kl": 1.0307,
+      "top1": 66.9
+    },
+    {
+      "name": "1b_3_PerExpertBlend_0.5_RMS_LS",
+      "ppl": 5.8438,
+      "kl": 1.0187,
+      "top1": 67.44
+    },
+    {
+      "name": "1b_4_LayerBlend_0.5_RMS_LS (40 scalars)",
+      "ppl": 6.2812,
+      "kl": 1.0666,
+      "top1": 67.05
+    },
+    {
+      "name": "1b_5_PerExpertOutputLS (control)",
+      "ppl": 6.4688,
+      "kl": 1.1368,
+      "top1": 64.63
+    }
+  ],
+  "tiervq_k48_102gib": [
+    {
+      "name": "K48_0_Baseline_StaticWeightRMS (beta=1.0)",
+      "ppl": 3.2344,
+      "kl": 0.2293,
+      "top1": 86.5
+    },
+    {
+      "name": "K48_1_LayerOutputRMS (40 scalars)",
+      "ppl": 3.2969,
+      "kl": 0.2363,
+      "top1": 85.96
+    },
+    {
+      "name": "K48_2_PerExpertOutputRMS (shrunk tau=8)",
+      "ppl": 3.2812,
+      "kl": 0.2325,
+      "top1": 86.3
+    },
+    {
+      "name": "K48_3_PerExpertBlend_0.5_RMS_LS",
+      "ppl": 3.2344,
+      "kl": 0.2145,
+      "top1": 86.96
+    },
+    {
+      "name": "K48_4_LayerBlend_0.5_RMS_LS (40 scalars)",
+      "ppl": 3.2812,
+      "kl": 0.2199,
+      "top1": 86.89
+    },
+    {
+      "name": "K48_5_PerExpertOutputLS (control)",
+      "ppl": 3.2344,
+      "kl": 0.2279,
+      "top1": 86.15
+    }
+  ],
+  "mmlu_200_check": [
+    {
+      "name": "1b_Baseline",
+      "ppl": 6.0879,
+      "nll": 1.8063,
+      "kl_vs_552b": 1.05986,
+      "top1_agree": 66.34,
+      "mmlu_acc": 52.5,
+      "mmlu_acc_sp": 52.5,
+      "mmlu_acc_no": 55.5,
+      "wall_s": 599.3
+    },
+    {
+      "name": "1b_Best_3_PerExpertBlend_0.5_RMS_LS",
+      "ppl": 5.8584,
+      "nll": 1.7679,
+      "kl_vs_552b": 1.01875,
+      "top1_agree": 67.44,
+      "mmlu_acc": 52.0,
+      "mmlu_acc_sp": 52.0,
+      "mmlu_acc_no": 55.5,
+      "wall_s": 616.5
+    },
+    {
+      "name": "K48_Baseline",
+      "ppl": 3.223,
+      "nll": 1.1703,
+      "kl_vs_552b": 0.22926,
+      "top1_agree": 86.5,
+      "mmlu_acc": 81.5,
+      "mmlu_acc_sp": 81.5,
+      "mmlu_acc_no": 83.5,
+      "wall_s": 1099.8
+    },
+    {
+      "name": "K48_Best_3_PerExpertBlend_0.5_RMS_LS",
+      "ppl": 3.2277,
+      "nll": 1.1718,
+      "kl_vs_552b": 0.21453,
+      "top1_agree": 86.96,
+      "mmlu_acc": 82.5,
+      "mmlu_acc_sp": 82.5,
+      "mmlu_acc_no": 82.5,
+      "wall_s": 1103.5
+    }
+  ]
+}

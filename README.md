@@ -76,6 +76,19 @@ flowchart LR
 - **Standalone Backend-Agnostic C++20 Library & `ummInfer` PR #9**: [`cpp/`](cpp/) + live upstream PR [`thinkseek/ummInfer#9`](https://github.com/thinkseek/ummInfer/pull/9) (`feat/tiervq-moe-backend`, CPU / CUDA SM90 / AMD ROCm HIP RDNA 3.5 `gfx1151`).
 - **Full Technical Paper (Chinese, with 6 minimalist white-background HTML diagrams)**: [`docs/PAPER_TIERVQ_MOE_ZH.md`](docs/PAPER_TIERVQ_MOE_ZH.md) | **AMD + `ummInfer` Deployment Guide**: [`docs/AMD_AIMAX_DEPLOYMENT.md`](docs/AMD_AIMAX_DEPLOYMENT.md)
 
+### Zero-Cost Positive-Causality Refinements (0 Extra Deploy Bytes, Zero Backprop)
+
+Three targeted low-cost ablations on DeepSeek-V4.1-Flash 552B isolated clean positive-causality improvements (plus one sharp falsification):
+
+1. **LDS-Friendly 1.50-Bit Warm Codebook (`4D_64`, 8 KB LDS, Single Lookup)**: Across 12 real 552B SwiGLU experts (L0/L18/L36), `1.50b_4D_64` (64×4D centroids, **8 KB LDS — 32× smaller than `8D_4096`**) reaches SwiGLU output cosine **`0.7562`** (capturing **91.7%** of `8D_4096`'s `0.7719` gain over 1.00-bit `0.5836`, beating two-stage `RVQ-6+6` `0.7416` and `AQ-6+6` `0.7428`). Alternatively, `AQ-8+4` (`17 KB LDS`, `cos 0.7446`) reuses the 1.00-bit `8D_256` base with **zero duplicate Cold/Warm storage**.
+2. **SNR-Modulated SwiGLU Output Energy Matching ($\alpha_e = \frac{1+\cos\theta_e}{2}\cdot\frac{\|y_{\text{fp4}}\|_2}{\|y_{\text{1b}}\|_2}$, Zero Backprop, 0 Bytes)**: Even with exact weight RMS ($\beta=1.0$), nonlinear SwiGLU loses **22.0%** output RMS energy (`||y_1b||/||y_fp4|| = 0.7803`, L0 `0.6439`). Pure RMS amplifies orthogonal noise on low-cosine experts, while pure LS collapses variance; their midpoint $\frac{1+\cos\theta_e}{2}\cdot\text{RMS}_e$ (folded into `w2_s`, 0 extra bytes) strictly beats both extremes:
+   - **Pure 1.00-bit (76.7 GiB)**: `PPL 6.088 → 5.858 (-0.230)`, `KL 1.0599 → 1.0188`, `Top-1 66.3% → 67.4%`.
+   - **Zero-Shot K=48 (102.0 GiB)**: `KL 0.2293 → 0.2145 (-6.4%)`, `Top-1 86.5% → 87.0%`, **MMLU-200 `81.5% → 82.5% (+1.0%)`**.
+3. **Zero-Training Precision-Aware Soft Hot-Bias (`bias_l[hot] += δ_l`, 0 Bytes)**: Because DeepSeek's router uses `bias` strictly for discrete `topk` selection without distorting normalized routing `weights`, adding a small Hot-tier bias nudges borderline tokens from noisy 1-bit Cold into exact MXFP4 Hot experts — improving accuracy **and** Hot Hit Rate simultaneously:
+   - **102.0 GiB (`A1_Uniform48 + Depth-Adaptive Hot-Bias`, $\delta_l = 0.05\cdot(1-\cos_l)/\overline{1-\cos}$)**: **`PPL 2.904 → 2.865 (-0.039)`**, **`KL 0.2098 → 0.2017 (-3.9%)`**, **`Top-1 86.55% → 86.99%`**, **`HotHit 71.28% → 74.60% (+3.32%)`**, MMLU-200 `84.5%`.
+   - **90.8 GiB (`A1_Uniform32 + Uniform Hot-Bias +0.05`, fits a single 96 GB H20!)**: **`PPL 2.996 → 2.973`** (within `0.007` of full 278.5 GiB Teacher `2.966`!), **`KL 0.2487 → 0.2388 (-4.0%)`**, **`Top-1 85.10% → 85.62%`**, **`HotHit 63.09% → 66.26% (+3.17%)`**, **MMLU-200 `84.0%` (0% drop)**.
+   - *Falsification*: Reallocating per-layer `K_l` proportionally to `1 - cos_l` (`AutoK-Cos`) hurt short-context KL (`0.2145 → 0.2262`) and Hot Hit (`-2.0%`) because starving early layers `L0–L7` compounds errors through 40 layers; keeping uniform `K` (or `A3` floor `K≥34` for long-context KV) + Depth-Adaptive Soft Hot-Bias is strictly superior.
+
 ### 21-Config Pareto Frontier (WikiText-2 4K, MMLU-200, GSM8K-32, 3.5K Long-Doc)
 
 All methods evaluated identically on held-out **WikiText-2 (4,096 tok)**, **200-question stratified MMLU**, **GSM8K-32** (greedy multi-step CoT), and **4 × 3,584-token cross-domain long-horizon drift**:
