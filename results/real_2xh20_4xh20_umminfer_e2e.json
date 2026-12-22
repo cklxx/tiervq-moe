@@ -59,6 +59,39 @@
       "coding_agent_accept": 3.15,
       "zh_thinking_tok_s": 267.14,
       "zh_thinking_accept": 2.66
+    },
+    {
+      "name": "2xH20 TierVQ-MoE K=48 v2 (Zero-Training S2 MultiDomainErrSaved + G3 cos^0.3*RMS, Zero LRU)",
+      "gpus": 2,
+      "vram_per_gpu_gib": [57.53, 56.55],
+      "free_kv_total_gib": 76.36,
+      "load_s": 24.89,
+      "greedy_m1_tok_s": 124.18,
+      "greedy_m1_ms": 8.053,
+      "dspark_step_ms": 12.85,
+      "english_prose_tok_s": 180.70,
+      "english_prose_accept": 2.35,
+      "coding_agent_tok_s": 360.87,
+      "coding_agent_accept": 4.69,
+      "zh_thinking_tok_s": 292.74,
+      "zh_thinking_accept": 3.79
+    },
+    {
+      "name": "4xH20 TierVQ-MoE K=48 v2 (Zero-Training S2 MultiDomainErrSaved + G3 cos^0.3*RMS, Zero LRU)",
+      "gpus": 4,
+      "vram_per_gpu_gib": [30.59, 29.61, 29.61, 29.61],
+      "free_kv_total_gib": 261.46,
+      "load_s": 19.83,
+      "greedy_m1_tok_s": 144.44,
+      "greedy_m1_ms": 6.923,
+      "dspark_parity": "32/32",
+      "dspark_step_ms": 9.97,
+      "english_prose_tok_s": 244.71,
+      "english_prose_accept": 2.45,
+      "coding_agent_tok_s": 464.94,
+      "coding_agent_accept": 4.65,
+      "zh_thinking_tok_s": 412.73,
+      "zh_thinking_accept": 4.13
     }
   ]
 }

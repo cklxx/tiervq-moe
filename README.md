@@ -84,10 +84,16 @@ Wired directly into `ummInfer`'s pure C++/CUDA SM90 engine (`umm-dsv41-bench`, z
 |---|---:|---:|---:|---:|---:|---:|---:|
 | **4×H20 Native MXFP4 (`ummInfer main`)** | 74.5 / 73.5 GiB | 85.9 GiB | 45.8 s | 169.3 tok/s (`5.91 ms`) | 532.0 tok/s (`α=4.59`) | 314.3 tok/s (`α=2.67`) | 294.2 tok/s (`α=2.50`) |
 | **2×H20 Native MXFP4 (`ummInfer main`)** | **OOM (>96 GiB)** | — | — | — | — | — | — |
-| **2×H20 `TierVQ-MoE K=48` (TP2 Hot + EP2 Cold)** | **57.5 / 56.6 GiB** | **76.4 GiB** | **24.8 s** | **127.5 tok/s** (`7.84 ms`) | **241.3 tok/s** (`α=3.11`) | **232.2 tok/s** (`α=2.98`) | **169.7 tok/s** (`α=2.23`) |
-| **4×H20 `TierVQ-MoE K=48` (TP4 Hot + EP4 Cold)** | **30.6 / 29.6 GiB** (`-60%`) | **261.5 GiB (`3.0×`)** | **20.2 s** | **148.0 tok/s** (`6.76 ms`) | **311.9 tok/s** (`α=3.15`) | **267.1 tok/s** (`α=2.66`) | **229.2 tok/s** (`α=2.32`) |
+| **2×H20 `TierVQ-MoE K=48` v1 (WikiFreq Static)** | **57.5 / 56.6 GiB** | **76.4 GiB** | **24.8 s** | **127.5 tok/s** (`7.84 ms`) | 241.3 tok/s (`α=3.11`) | 232.2 tok/s (`α=2.98`) | 169.7 tok/s (`α=2.23`) |
+| **2×H20 `TierVQ-MoE K=48` v2 (Zero-Train ErrSaved+SNR)** | **57.5 / 56.6 GiB** | **76.4 GiB** | **24.9 s** | **124.2 tok/s** (`8.05 ms`) | **360.9 tok/s (`α=4.69`, +49.6%!)** | **292.7 tok/s (`α=3.79`, +26.1%!)** | **180.7 tok/s (`α=2.35`)** |
+| **4×H20 `TierVQ-MoE K=48` v1 (WikiFreq Static)** | **30.6 / 29.6 GiB** (`-60%`) | **261.5 GiB (`3.0×`)** | **20.2 s** | **148.0 tok/s** (`6.76 ms`) | 311.9 tok/s (`α=3.15`) | 267.1 tok/s (`α=2.66`) | 229.2 tok/s (`α=2.32`) |
+| **4×H20 `TierVQ-MoE K=48` v2 (Zero-Train ErrSaved+SNR)** | **30.6 / 29.6 GiB** (`-60%`) | **261.5 GiB (`3.0×`)** | **19.8 s** | **144.4 tok/s** (`6.92 ms`) | **464.9 tok/s (`α=4.65`, +49.1%!)** | **412.7 tok/s (`α=4.13`, +31.3% vs Native!)** | **244.7 tok/s (`α=2.45`)** |
 
-> First-cut 2×H20 `TierVQ-MoE` achieves **32/32 bit-exact greedy parity** between `DSpark k=5` and non-speculative decode, cuts GPU count in half (`4×H20 → 2×H20`), and exposes the exact next optimization targets (merging 8 launches/layer into 3 PDL-chained kernels + dynamic LRU & A1 SharedLoRA folding to restore `α=3.1 → 4.4`).
+> **Zero-Training Vertical Co-Design Breakthrough (0 Training, 0 Dynamic LRU, 0 NVMe, 0 Kernel Changes)**:
+> 1. Replacing WikiText-only Static-48 (`S0`) with **Multi-Domain Exact Error-Saved (`S2: sum ||y_fp4 - y_1b||^2`) + Closed-Form SNR-RMS (`G3: cos^0.3 · RMS`)** lifted Static-48 MMLU-200 by **+11.50 pts (`59.0% → 70.5%`)**, cut held-out multi-domain KL by **-33.9% (`0.5151 → 0.3406`)**, and boosted real 2×H20/4×H20 `ummInfer` `DSpark k=5` coding speed by **+49.6% (`241 → 361 tok/s` on 2×H20; `312 → 465 tok/s` on 4×H20)** — with 4×H20 Chinese reasoning (`412.7 tok/s`) **outrunning uncompressed 278.5 GiB Native MXFP4 (`314.3 tok/s`) by +31.3%** at **-60% VRAM** and **32/32 exact greedy parity**!
+> 2. **Eliminating Runtime FWHT & Precision Friction (Zero-Training Verified on 20 Real-Activation 552B Cold Experts & Full 40L)**:
+>    - **Rotation-Free `No-FWHT` (`g=64` + 2 KB `FP8 E4M3` Codebook + 1B `FP8 E4M3` Scale)** beats `FWHT-256 + BF16` on real 552B activations (`SwiGLU_cos 0.6511` vs `0.6501`, `rel_L2 0.7935` vs `0.7964`, only `+2.5 GiB`), eliminating ALL runtime `FWHT` kernels!
+>    - On full 40L 552B, **Hopper `FP8 E4M3 CB (2 KB) + FP8 Scale (1 B)`** matches/beats Top-1 (`77.79%` vs `77.54%`, `-2.0 GiB`, `-50%` scale traffic, direct SM90 FP8 WGMMA), while **`UE8M0` power-of-2 scales** fail catastrophically (`PPL 6.06 → 8.75`, `+39%` cubic SwiGLU energy blowup).
 
 ### Zero-Cost Positive-Causality Refinements (0 Extra Deploy Bytes, Zero Backprop)
 

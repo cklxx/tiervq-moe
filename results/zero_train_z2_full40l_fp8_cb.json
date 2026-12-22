@@ -1,0 +1,54 @@
+{
+  "pure_1bit": [
+    {
+      "name": "1b_0_Baseline_FP32CB_BF16Scale",
+      "ppl": 6.0625,
+      "kl": 1.0599,
+      "top1": 66.34
+    },
+    {
+      "name": "1b_1_Hopper_FP8CB(2KB)_FP8Scale(1B)",
+      "ppl": 6.1875,
+      "kl": 1.0691,
+      "top1": 66.66
+    },
+    {
+      "name": "1b_2_Blackwell_FP4CB(1KB)_FP8Scale(1B)",
+      "ppl": 6.4688,
+      "kl": 1.1179,
+      "top1": 65.53
+    },
+    {
+      "name": "1b_3_Control_FP8CB(2KB)_UE8M0Scale(1B)",
+      "ppl": 8.75,
+      "kl": 1.3846,
+      "top1": 62.45
+    }
+  ],
+  "static_k48": [
+    {
+      "name": "K48_0_Baseline_FP32CB_BF16Scale",
+      "ppl": 4.1875,
+      "kl": 0.5439,
+      "top1": 77.54
+    },
+    {
+      "name": "K48_1_Hopper_FP8CB(2KB)_FP8Scale(1B)",
+      "ppl": 4.2188,
+      "kl": 0.5516,
+      "top1": 77.79
+    },
+    {
+      "name": "K48_2_Blackwell_FP4CB(1KB)_FP8Scale(1B)",
+      "ppl": 4.2812,
+      "kl": 0.5691,
+      "top1": 77.1
+    },
+    {
+      "name": "K48_3_Control_FP8CB(2KB)_UE8M0Scale(1B)",
+      "ppl": 5.1875,
+      "kl": 0.7585,
+      "top1": 73.58
+    }
+  ]
+}
