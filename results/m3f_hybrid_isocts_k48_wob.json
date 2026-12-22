@@ -1,0 +1,55 @@
+{
+  "sweep": [
+    {
+      "name": "Hybrid_IsoCTS_w0.25_s1.65",
+      "mode": "w_isocts",
+      "w_spec": 0.25,
+      "s_spec": 1.65,
+      "val_4dom": {
+        "wiki": {
+          "ppl": 11.73,
+          "kl": 0.3769,
+          "top1": 76.25
+        },
+        "instruct": {
+          "ppl": 5.553,
+          "kl": 0.3614,
+          "top1": 78.17
+        },
+        "math": {
+          "ppl": 2.558,
+          "kl": 0.1755,
+          "top1": 88.29
+        },
+        "code": {
+          "ppl": 3.082,
+          "kl": 0.2376,
+          "top1": 86.15
+        },
+        "avg4": {
+          "ppl": 4.76,
+          "kl": 0.2878,
+          "top1": 82.21
+        }
+      },
+      "wiki": {
+        "name": "Hybrid_IsoCTS_w0.25_s1.65_Wiki",
+        "ppl": 3.4688,
+        "kl": 0.387,
+        "top1": 80.87
+      }
+    }
+  ],
+  "best_mmlu500": {
+    "name": "Hybrid_IsoCTS_w0.25_s1.65",
+    "ppl": 3.4616,
+    "nll": 1.2417,
+    "kl_vs_552b": 0.387,
+    "top1_agree": 80.87,
+    "mmlu_acc": 76.2,
+    "mmlu_acc_sp": 76.2,
+    "mmlu_acc_no": 75.4,
+    "wall_s": 1306.0,
+    "hot_hit_pct": 35.78
+  }
+}

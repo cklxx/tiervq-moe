@@ -86,8 +86,33 @@ Wired directly into `ummInfer`'s pure C++/CUDA SM90 engine (`umm-dsv41-bench`, z
 | **2×H20 Native MXFP4 (`ummInfer main`)** | **OOM (>96 GiB)** | — | — | — | — | — | — |
 | **2×H20 `TierVQ-MoE K=48` v1 (WikiFreq Static)** | **57.5 / 56.6 GiB** | **76.4 GiB** | **24.8 s** | **127.5 tok/s** (`7.84 ms`) | 241.3 tok/s (`α=3.11`) | 232.2 tok/s (`α=2.98`) | 169.7 tok/s (`α=2.23`) |
 | **2×H20 `TierVQ-MoE K=48` v2 (Zero-Train ErrSaved+SNR)** | **57.5 / 56.6 GiB** | **76.4 GiB** | **24.9 s** | **124.2 tok/s** (`8.05 ms`) | **360.9 tok/s (`α=4.69`, +49.6%!)** | **292.7 tok/s (`α=3.79`, +26.1%!)** | **180.7 tok/s (`α=2.35`)** |
+| **2×H20 `TierVQ-MoE K=48` v3 (4Dom+`wo_b`+PAR, `override.safetensors`)** | **57.5 / 56.6 GiB** | **76.4 GiB** | **18.5 s** | **123.5 tok/s** (`8.10 ms`) | **354.0 tok/s (`α=4.57`)** | **291.9 tok/s (`α=3.78`)** | 169.6 tok/s (`α=2.21`) |
+| **2×H20 `TierVQ-MoE K=64` v3 (111 GiB, 4Dom+`wo_b`+PAR)** | **61.7 / 60.7 GiB** | **68.1 GiB** | **33.0 s** | **122.5 tok/s** (`8.16 ms`) | **351.6 tok/s (`α=4.62`)** | **265.7 tok/s (`α=3.45`)** | 172.4 tok/s (`α=2.26`) |
 | **4×H20 `TierVQ-MoE K=48` v1 (WikiFreq Static)** | **30.6 / 29.6 GiB** (`-60%`) | **261.5 GiB (`3.0×`)** | **20.2 s** | **148.0 tok/s** (`6.76 ms`) | 311.9 tok/s (`α=3.15`) | 267.1 tok/s (`α=2.66`) | 229.2 tok/s (`α=2.32`) |
 | **4×H20 `TierVQ-MoE K=48` v2 (Zero-Train ErrSaved+SNR)** | **30.6 / 29.6 GiB** (`-60%`) | **261.5 GiB (`3.0×`)** | **19.8 s** | **144.4 tok/s** (`6.92 ms`) | **464.9 tok/s (`α=4.65`, +49.1%!)** | **412.7 tok/s (`α=4.13`, +31.3% vs Native!)** | **244.7 tok/s (`α=2.45`)** |
+| **4×H20 `TierVQ-MoE K=48` v3 (4Dom+`wo_b`+PAR, 32/32 parity)** | **30.6 / 29.6 GiB** (`-60%`) | **261.5 GiB (`3.0×`)** | **18.2 s** | **144.0 tok/s** (`6.94 ms`) | **442.2 tok/s (`α=4.43`)** | **365.5 tok/s (`α=3.67`, +16.3% vs Native)** | 216.9 tok/s (`α=2.18`) |
+| **4×H20 `TierVQ-MoE K=64` v3 (111 GiB, 4Dom+`wo_b`+PAR)** | **32.6 / 31.6 GiB** (`-57%`) | **253.7 GiB (`3.0×`)** | **20.9 s** | **142.8 tok/s** (`7.00 ms`) | **488.8 tok/s (`α=4.92`!!)** | **324.5 tok/s (`α=3.27`, +3.2% vs Native)** | 206.1 tok/s (`α=2.09`) |
+
+### Pure Static Zero-LRU Self-Distillation, Attention-MoE Co-Adaptation & Training-Free `Iso-CTS` Merging (0 Extra Deploy Bytes)
+
+On 100% Static Zero-LRU (zero dynamic cache, zero NVMe) using a strictly balanced 4-domain 131K-token teacher cache (`Wiki + Instruct/Docs + Math-CoT + Python/CUDA Code`, 0% benchmark overlap):
+
+| Method (100% Static Zero-LRU, 0 Extra Runtime Bytes / FLOPs) | Memory | 4-Dom Val KL ↓ | Wiki PPL ↓ | Wiki KL ↓ | Wiki Top-1 ↑ | **MMLU-500 ↑** |
+|---|---:|---:|---:|---:|---:|---:|
+| Zero-Train Base (`S2 ErrSaved + G3 SNR`, K=48) | 102.0 GiB | 0.4451 | 3.672 | 0.4836 | 78.55% | 70.5% *(M200)* |
+| 40K Distill Arm A (`SharedLoRA r=64`) / Arm B (`+PAR Gate`) | 102.0 GiB | — | 3.502 / 3.494 | 0.4095 / 0.4105 | 80.70 / 80.97% | 72.20 / 74.40% |
+| Single-Ckpt `Iso-C` (`tau=0.25` on healthy Arm B) | 102.0 GiB | — | 3.519 | 0.4124 | 80.82% | 71.0% *(M200, falsified)* |
+| Equal-Compute 4-Dom `Joint-4Dom` (`Shared + PAR`, K=48) | 102.0 GiB | 0.2945 | 3.517 | 0.3986 | 80.97% | 73.80% |
+| **4 Domain Specialists + Training-Free `Iso-CTS (tau=0, s=1.65)`** | 102.0 GiB | 0.3100 | 3.487 | 0.3924 | 80.82% | **74.60%** *(+0.80% vs Joint)* |
+| **4 Domain Specialists + Training-Free `TaskArith (s=1.65)`** | 102.0 GiB | 0.3102 | 3.543 | 0.3995 | 80.92% | **75.00%** *(+1.20% vs Joint)* |
+| **`Joint-4Dom + Foldable MLA wo_b LoRA` (K=48)** | 102.0 GiB | 0.2903 | 3.464 | 0.3938 | 81.09% | **76.20%** *(+2.40% vs Shared-only!)* |
+| **`Hybrid Iso-CTS (Joint4_wo_b + 4 Specialists, w=0.25)` (K=48)** | **102.0 GiB** | **0.2878** | **3.462** | **0.3870** | **80.87%** | **76.20%** *(Best Static-48 KL/PPL)* |
+| **`Joint-4Dom + Foldable MLA wo_b LoRA` (K=64)** | **111.0 GiB** | **0.2705** | **3.286** | **0.3308** | **82.41%** | **76.80%** *(HotHit `44.79%`)* |
+
+- **Key Findings**:
+  1. **Orthogonal Domain Specialists + Zero-Training Merging beats Equal-Compute Joint Training**: Across 4 domain specialists (`cos = 0.0003–0.0058` on L20 W1), orthogonal-scaled merging (`s = 1.65`) beats equal-step `Joint-4Dom` by **+0.80 to +1.20 MMLU-500** (`74.6%–75.0%` vs `73.8%`), and **`Iso-CTS (tau=0)`** outperforms `TaskArith` and `Iso-C` on Wiki PPL/KL at every matched scale while avoiding the tail-noise inflation that falsified single-model `Iso-C` (`-3.0 pts`).
+  2. **Attention-MoE Co-Adaptation (`MLA wo_b`, 0 Extra Deploy Bytes)**: Unlocking offline-foldable `attn.wo_b` (`RowParallelLinear`) lifts Static-48 MMLU-500 by **+2.40 pts (`73.80% → 76.20%`)**; combining it with 4 domain specialists via zero-training `Hybrid Iso-CTS` sets new Static-48 distribution records (`avg4_KL = 0.2878`, `Wiki KL = 0.3870`, `MMLU-500 = 76.20%`).
+  3. **Live `ummInfer` Delivery (`override.safetensors`)**: Loading offline-merged MXFP8/BF16 weights in `ummInfer` (`thinkseek/ummInfer#9` `caf09e2`) adds **0 extra runtime VRAM/FLOPs** and achieves **`488.8 tok/s` (`DSpark α=4.92`, surpassing uncompressed 552B `α=4.59`)** on 4×H20 with `TierVQ K=64 v3` (`111 GiB`).
 
 > **Zero-Training Vertical Co-Design Breakthrough (0 Training, 0 Dynamic LRU, 0 NVMe, 0 Kernel Changes)**:
 > 1. Replacing WikiText-only Static-48 (`S0`) with **Multi-Domain Exact Error-Saved (`S2: sum ||y_fp4 - y_1b||^2`) + Closed-Form SNR-RMS (`G3: cos^0.3 · RMS`)** lifted Static-48 MMLU-200 by **+11.50 pts (`59.0% → 70.5%`)**, cut held-out multi-domain KL by **-33.9% (`0.5151 → 0.3406`)**, and boosted real 2×H20/4×H20 `ummInfer` `DSpark k=5` coding speed by **+49.6% (`241 → 361 tok/s` on 2×H20; `312 → 465 tok/s` on 4×H20)** — with 4×H20 Chinese reasoning (`412.7 tok/s`) **outrunning uncompressed 278.5 GiB Native MXFP4 (`314.3 tok/s`) by +31.3%** at **-60% VRAM** and **32/32 exact greedy parity**!

@@ -1,0 +1,111 @@
+{
+  "diag": {
+    "cos_A1_ArmA": 0.0061,
+    "cos_ArmA_ArmB": 0.028
+  },
+  "sweep": [
+    {
+      "name": "A1_only_MDVal",
+      "ppl": 3.4062,
+      "kl": 0.4012,
+      "top1": 80.65,
+      "md_ppl": 2.6719,
+      "md_kl": 0.2821,
+      "md_top1": 85.46,
+      "md_hot_hit": 49.1,
+      "mode": "A1_only"
+    },
+    {
+      "name": "ArmA_only_MDVal",
+      "ppl": 3.4844,
+      "kl": 0.4095,
+      "top1": 80.7,
+      "md_ppl": 2.7344,
+      "md_kl": 0.2601,
+      "md_top1": 86.64,
+      "md_hot_hit": 48.69,
+      "mode": "ArmA_only"
+    },
+    {
+      "name": "ArmB_only_MDVal",
+      "ppl": 3.4844,
+      "kl": 0.4105,
+      "top1": 80.97,
+      "md_ppl": 2.7344,
+      "md_kl": 0.2666,
+      "md_top1": 86.08,
+      "md_hot_hit": 49.98,
+      "mode": "ArmB_only"
+    },
+    {
+      "name": "TaskArith_Avg_MDVal",
+      "ppl": 3.4375,
+      "kl": 0.3926,
+      "top1": 81.65,
+      "md_ppl": 2.6719,
+      "md_kl": 0.2589,
+      "md_top1": 86.89,
+      "md_hot_hit": 49.62,
+      "mode": "TaskArith_Avg"
+    },
+    {
+      "name": "IsoC_tau0.5_MDVal",
+      "ppl": 3.5156,
+      "kl": 0.4095,
+      "top1": 80.94,
+      "md_ppl": 2.7031,
+      "md_kl": 0.2644,
+      "md_top1": 86.67,
+      "md_hot_hit": 49.68,
+      "mode": "IsoC_tau0.5"
+    },
+    {
+      "name": "IsoC_tau1.0_MDVal",
+      "ppl": 3.6562,
+      "kl": 0.4376,
+      "top1": 80.58,
+      "md_ppl": 2.7812,
+      "md_kl": 0.2795,
+      "md_top1": 86.44,
+      "md_hot_hit": 49.66,
+      "mode": "IsoC_tau1.0"
+    },
+    {
+      "name": "IsoCTS_tau0.5_MDVal",
+      "ppl": 3.4844,
+      "kl": 0.4063,
+      "top1": 81.29,
+      "md_ppl": 2.7031,
+      "md_kl": 0.2627,
+      "md_top1": 86.32,
+      "md_hot_hit": 49.68,
+      "mode": "IsoCTS_tau0.5"
+    },
+    {
+      "name": "IsoCTS_tau1.0_MDVal",
+      "ppl": 3.625,
+      "kl": 0.4341,
+      "top1": 80.58,
+      "md_ppl": 2.7812,
+      "md_kl": 0.2783,
+      "md_top1": 86.35,
+      "md_hot_hit": 49.67,
+      "mode": "IsoCTS_tau1.0"
+    }
+  ],
+  "mmlu_500": [
+    {
+      "name": "TaskArith_Avg_MMLU500",
+      "ppl": 3.4388,
+      "nll": 1.2351,
+      "kl_vs_552b": 0.3926,
+      "top1_agree": 81.65,
+      "mmlu_acc": 73.2,
+      "mmlu_acc_sp": 73.2,
+      "mmlu_acc_no": 72.8,
+      "wall_s": 1322.9,
+      "mode": "TaskArith_Avg",
+      "hot_hit_pct": 34.16
+    }
+  ]
+}
