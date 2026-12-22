@@ -76,6 +76,19 @@ flowchart LR
 - **Standalone Backend-Agnostic C++20 Library & `ummInfer` PR #9**: [`cpp/`](cpp/) + live upstream PR [`thinkseek/ummInfer#9`](https://github.com/thinkseek/ummInfer/pull/9) (`feat/tiervq-moe-backend`, CPU / CUDA SM90 / AMD ROCm HIP RDNA 3.5 `gfx1151`).
 - **Full Technical Paper (Chinese, with 6 minimalist white-background HTML diagrams)**: [`docs/PAPER_TIERVQ_MOE_ZH.md`](docs/PAPER_TIERVQ_MOE_ZH.md) | **AMD + `ummInfer` Deployment Guide**: [`docs/AMD_AIMAX_DEPLOYMENT.md`](docs/AMD_AIMAX_DEPLOYMENT.md)
 
+### Real-Silicon End-to-End `ummInfer` Benchmark on 2×H20 & 4×H20 (CUDA Graph + `DSpark k=5`)
+
+Wired directly into `ummInfer`'s pure C++/CUDA SM90 engine (`umm-dsv41-bench`, zero Python at runtime) via **Hybrid TP Hot MXFP4 + EP Cold 1.00-bit `EF-SC-LUT`** (keeping `inter=2304 = 9×256` intact per rank with zero extra AllReduce, piggybacking on existing NVLink Lamport P2P AllReduce):
+
+| Real H20 E2E Configuration (`umm-dsv41-bench`, 16K KV + DSpark + Vision) | VRAM / GPU | Free KV VRAM | Load Time | `M=1` Decode | `DSpark k=5` Coding | `DSpark k=5` ZH Reason | `DSpark k=5` Prose |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **4×H20 Native MXFP4 (`ummInfer main`)** | 74.5 / 73.5 GiB | 85.9 GiB | 45.8 s | 169.3 tok/s (`5.91 ms`) | 532.0 tok/s (`α=4.59`) | 314.3 tok/s (`α=2.67`) | 294.2 tok/s (`α=2.50`) |
+| **2×H20 Native MXFP4 (`ummInfer main`)** | **OOM (>96 GiB)** | — | — | — | — | — | — |
+| **2×H20 `TierVQ-MoE K=48` (TP2 Hot + EP2 Cold)** | **57.5 / 56.6 GiB** | **76.4 GiB** | **24.8 s** | **127.5 tok/s** (`7.84 ms`) | **241.3 tok/s** (`α=3.11`) | **232.2 tok/s** (`α=2.98`) | **169.7 tok/s** (`α=2.23`) |
+| **4×H20 `TierVQ-MoE K=48` (TP4 Hot + EP4 Cold)** | **30.6 / 29.6 GiB** (`-60%`) | **261.5 GiB (`3.0×`)** | **20.2 s** | **148.0 tok/s** (`6.76 ms`) | **311.9 tok/s** (`α=3.15`) | **267.1 tok/s** (`α=2.66`) | **229.2 tok/s** (`α=2.32`) |
+
+> First-cut 2×H20 `TierVQ-MoE` achieves **32/32 bit-exact greedy parity** between `DSpark k=5` and non-speculative decode, cuts GPU count in half (`4×H20 → 2×H20`), and exposes the exact next optimization targets (merging 8 launches/layer into 3 PDL-chained kernels + dynamic LRU & A1 SharedLoRA folding to restore `α=3.1 → 4.4`).
+
 ### Zero-Cost Positive-Causality Refinements (0 Extra Deploy Bytes, Zero Backprop)
 
 Three targeted low-cost ablations on DeepSeek-V4.1-Flash 552B isolated clean positive-causality improvements (plus one sharp falsification):

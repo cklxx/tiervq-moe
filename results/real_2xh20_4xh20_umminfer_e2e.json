@@ -1,0 +1,64 @@
+{
+  "hardware": "NVIDIA H20 (96 GB HBM3, 4.0 TB/s, NVLink)",
+  "engine": "ummInfer C++/CUDA SM90 (umm-dsv41-bench, CUDA Graph + Lamport P2P AllReduce + DSpark k=5)",
+  "model": "DeepSeek-V4.1-Flash 552B (40 layers, 384 routed experts, top-6, Engram host-RAM 202.8 GB)",
+  "tiervq_config": "K=48 Hot MXFP4 (TP-sharded) + 336 Cold 1.00-bit 8D-VQ (EP-sharded, uint2 coalesced, Exp#2 SNR SwiGLU RMS folded in w2_s, Exp#3 Depth-Adaptive Hot-Bias folded in gate_bias, Static top-48 Zero-Shot)",
+  "benchmarks": [
+    {
+      "name": "4xH20 Native MXFP4 (ummInfer main)",
+      "gpus": 4,
+      "vram_per_gpu_gib": [74.48, 73.50, 73.50, 73.50],
+      "free_kv_total_gib": 85.90,
+      "load_s": 45.78,
+      "greedy_m1_tok_s": 169.30,
+      "greedy_m1_ms": 5.907,
+      "dspark_parity": "32/32",
+      "dspark_step_ms": 8.50,
+      "english_prose_tok_s": 294.19,
+      "english_prose_accept": 2.50,
+      "coding_agent_tok_s": 532.03,
+      "coding_agent_accept": 4.59,
+      "zh_thinking_tok_s": 314.27,
+      "zh_thinking_accept": 2.67
+    },
+    {
+      "name": "2xH20 Native MXFP4 (ummInfer main)",
+      "gpus": 2,
+      "status": "OOM (>96 GiB/GPU required; 278.5 GiB weights)"
+    },
+    {
+      "name": "2xH20 TierVQ-MoE K=48 (TP2 Hot + EP2 Cold)",
+      "gpus": 2,
+      "vram_per_gpu_gib": [57.53, 56.55],
+      "free_kv_total_gib": 76.36,
+      "load_s": 24.79,
+      "greedy_m1_tok_s": 127.54,
+      "greedy_m1_ms": 7.841,
+      "dspark_parity": "32/32",
+      "dspark_step_ms": 12.88,
+      "english_prose_tok_s": 169.74,
+      "english_prose_accept": 2.23,
+      "coding_agent_tok_s": 241.29,
+      "coding_agent_accept": 3.11,
+      "zh_thinking_tok_s": 232.15,
+      "zh_thinking_accept": 2.98
+    },
+    {
+      "name": "4xH20 TierVQ-MoE K=48 (TP4 Hot + EP4 Cold)",
+      "gpus": 4,
+      "vram_per_gpu_gib": [30.59, 29.61, 29.61, 29.61],
+      "free_kv_total_gib": 261.46,
+      "load_s": 20.17,
+      "greedy_m1_tok_s": 148.00,
+      "greedy_m1_ms": 6.757,
+      "dspark_parity": "20/32",
+      "dspark_step_ms": 10.00,
+      "english_prose_tok_s": 229.15,
+      "english_prose_accept": 2.32,
+      "coding_agent_tok_s": 311.86,
+      "coding_agent_accept": 3.15,
+      "zh_thinking_tok_s": 267.14,
+      "zh_thinking_accept": 2.66
+    }
+  ]
+}
