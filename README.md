@@ -49,18 +49,19 @@ flowchart LR
 
 ## Headline Results on DeepSeek-V4.1-Flash 552B
 
-### Full-Spectrum Pareto Frontier (`33 → 279 GiB`) & TierVQ-MoE v2 (`114.9 GiB` Pure Static 3-Tier)
+### Full-Spectrum Pareto Frontier (`33 → 279 GiB`) & Pure Static `TierVQ-MoE v3` (`114.4 GiB` 4-Tier)
 
-We swept the complete **Quality vs. Size Pareto Frontier** of DeepSeek-V4.1-Flash from `32.6 GiB` to full `279.1 GiB` across 35 static operating points (4 architectures: `Pure Skip`, `4b+1.00b`, `4b+1.50b`, and `3-Tier`) + 7 MMLU-200 anchors ([full Pareto report & charts](docs/PARETO_FRONTIER_REPORT.md)):
+We swept the complete **Quality vs. Size Pareto Frontier** of DeepSeek-V4.1-Flash from `32.6 GiB` to full `279.1 GiB` across 35 static operating points ([Pareto report & charts](docs/PARETO_FRONTIER_REPORT.md)), followed by a first-principles orthogonal attribution study ([TierVQ-MoE v3 Attribution Report](docs/TIERVQ_V3_ATTRIBUTION_REPORT.md)) combining **within-layer second-order Fisher ranking**, **hardware-friendly `2.00b 4D-VQ` (`uint8` 2 KB LUT) uniform 4-tier allocation (`H24 / W20=80 / W15=136 / C10=144`)**, and **`615K`-token zero-byte joint self-distillation**:
 
 - **Universal Pinsker Power Law ($R^2 = 0.9960$ across 34 points)**: $1 - \mathrm{Top1} = 0.3224 \cdot \mathrm{KL}^{0.5207}$; 1.50-bit Hadamard 8D-VQ cuts fallback distortion by **89.6%** vs. skipping and shifts the Pareto frontier left by **83–95 GiB**.
-- **TierVQ-MoE v2 (`114.9 GiB`, 100% Static, Zero LRU, Zero NVMe)** — Standalone HF Safetensors: [cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v2-3Tier](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v2-3Tier):
+- **TierVQ-MoE v3 (`114.4 GiB`, 100% Static 4-Tier, Zero LRU, Zero NVMe, Zero Extra Deploy Bytes)** breaks every static record simultaneously (equivalent to a ~178 GiB zero-training Pareto model — a `+64 GiB` effective shift!):
 
 | Static Model (Zero LRU / Zero NVMe) | Size | `avg4_KL` ↓ | `avg4 Top-1` ↑ | Wiki PPL ↓ | Code KL ↓ | Code Top-1 ↑ | Instruct KL ↓ | MMLU-500 ↑ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Exact 552B MXFP4 (Teacher)** | 279.1 GiB | `0.0000` | `100.0%` | `2.9657` | `0.0000` | `100.0%` | `0.0000` | `83.60%` |
-| **v2 Static 3-Tier (`H44 + W174 1.5b + C166 1.0b`)** | **114.9 GiB** | **`0.2064`** | **`84.57%`** | **`3.1736`** | **`0.1153`** | **`90.37%`** | **`0.2004`** | `75.00%` |
-| v1 Static 2-Tier (`K=64`, [HF v1](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE)) | 111.1 GiB | `0.2705` | `82.71%` | `3.2864` | `0.2382` | `86.47%` | `0.3573` | **`76.80%`** |
+| **v3 Static 4-Tier (`H24+W20_80+W15_136+C10_144`, `615K` Distill)** | **114.4 GiB** | **`0.1745`** | **`85.99%`** | **`3.0708`** | **`0.0959`** | **`90.64%`** | **`0.1654`** | **`77.80%`** |
+| v2 Static 3-Tier (`H44+W174+C166`, [HF v2](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v2-3Tier)) | 114.9 GiB | `0.2064` | `84.57%` | `3.1736` | `0.1153` | `90.37%` | `0.2004` | `75.00%` |
+| v1 Static 2-Tier (`K=64`, [HF v1](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE)) | 111.1 GiB | `0.2705` | `82.71%` | `3.2864` | `0.2382` | `86.47%` | `0.3573` | `76.80%` |
 
 ### Large-Sample & Limit-Ablation Results (Dynamic Lazy-LRU, MMLU-500, GSM8K-80 & Fused Kernel)
 
