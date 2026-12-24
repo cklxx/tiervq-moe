@@ -49,7 +49,20 @@ flowchart LR
 
 ## Headline Results on DeepSeek-V4.1-Flash 552B
 
-### Large-Sample & Limit-Ablation Results (MMLU-500, Full GSM8K-80, 135K Agent Trace & Fused Triton Kernel)
+### Full-Spectrum Pareto Frontier (`33 → 279 GiB`) & TierVQ-MoE v2 (`114.9 GiB` Pure Static 3-Tier)
+
+We swept the complete **Quality vs. Size Pareto Frontier** of DeepSeek-V4.1-Flash from `32.6 GiB` to full `279.1 GiB` across 35 static operating points (4 architectures: `Pure Skip`, `4b+1.00b`, `4b+1.50b`, and `3-Tier`) + 7 MMLU-200 anchors ([full Pareto report & charts](docs/PARETO_FRONTIER_REPORT.md)):
+
+- **Universal Pinsker Power Law ($R^2 = 0.9960$ across 34 points)**: $1 - \mathrm{Top1} = 0.3224 \cdot \mathrm{KL}^{0.5207}$; 1.50-bit Hadamard 8D-VQ cuts fallback distortion by **89.6%** vs. skipping and shifts the Pareto frontier left by **83–95 GiB**.
+- **TierVQ-MoE v2 (`114.9 GiB`, 100% Static, Zero LRU, Zero NVMe)** — Standalone HF Safetensors: [cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v2-3Tier](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v2-3Tier):
+
+| Static Model (Zero LRU / Zero NVMe) | Size | `avg4_KL` ↓ | `avg4 Top-1` ↑ | Wiki PPL ↓ | Code KL ↓ | Code Top-1 ↑ | Instruct KL ↓ | MMLU-500 ↑ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Exact 552B MXFP4 (Teacher)** | 279.1 GiB | `0.0000` | `100.0%` | `2.9657` | `0.0000` | `100.0%` | `0.0000` | `83.60%` |
+| **v2 Static 3-Tier (`H44 + W174 1.5b + C166 1.0b`)** | **114.9 GiB** | **`0.2064`** | **`84.57%`** | **`3.1736`** | **`0.1153`** | **`90.37%`** | **`0.2004`** | `75.00%` |
+| v1 Static 2-Tier (`K=64`, [HF v1](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE)) | 111.1 GiB | `0.2705` | `82.71%` | `3.2864` | `0.2382` | `86.47%` | `0.3573` | **`76.80%`** |
+
+### Large-Sample & Limit-Ablation Results (Dynamic Lazy-LRU, MMLU-500, GSM8K-80 & Fused Kernel)
 
 | Method | Memory (GiB) | Extra Deploy Bytes | Wiki PPL ↓ | KL vs 552B ↓ | Top-1 ↑ | **MMLU-500 ↑** | **GSM8K-80 ↑** | 3.5K Long KL ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
