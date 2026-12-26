@@ -41,10 +41,27 @@ All nine zero-training configurations and all distillation checkpoints were eval
 3. **Worst-layer cold tails dominate cross-layer allocation**: Across all non-uniform cross-layer knapsacks (`A2`, `B1`, `B2`, `C2`, `C3`), letting any single low-sensitivity layer drop `350+` experts to `1.00b` induces nonlinear downstream routing drift. Uniform 4-tier (`24 / 80 / 136 / 144`) achieves both the lowest KL (`0.2597` zero-train) and perfectly regular per-layer shapes for CUDA/HIP kernels.
 4. **Expanded zero-contamination 552B distillation unlocks knowledge recovery**: Scaling single-epoch cosine distillation from `164K` to `615K` unique tokens (`~8x` more Wikipedia knowledge, 24-gram filtered against all benchmarks) halves the remaining WikiText-4K PPL gap to Exact 552B (`+0.208 -> +0.105`) and lifts MMLU-500 to `77.80%`.
 
-## Reproducibility Data
+## Real-Silicon SM90 `2.00b 4D-VQ` Roofline (`M = 1..64`)
 
-All raw measurement JSON files are committed in `results/`:
+Pure-`uint8` `2.00b 4D-VQ` (`4d_256`, 2 KB L1 LUT, zero bit-unpacking) measured on idle NVIDIA H20 SM90 against `ummInfer` Native SM90 MXFP4 (`results/v4_sm90_roofline_m1_64.txt`):
+
+| Batch `M` | Native MXFP4 (6 exp) | `2.00b 4D-VQ` (6 exp) | `Asym 2b/1b` (6 exp) | `1.00b 8D-VQ` (6 exp) | Mixed Layer (2-Stream) | Speedup vs MXFP4 |
+|---:|---:|---:|---:|---:|---:|---:|
+| `1` | `90.2 us` | **`63.5 us`** (`1.42x`) | `52.7 us` | `33.0 us` | `94.7 us` | `0.95x` |
+| `4` | `185.1 us` | **`147.6 us`** | `124.3 us` | `90.3 us` | **`172.3 us`** | **`1.07x`** |
+| `6` (`DSpark k=5`) | `264.2 us` | **`214.1 us`** (`1.23x`) | `181.6 us` | `130.0 us` | **`230.4 us`** | **`1.15x`** |
+| `16` | `628.1 us` | **`510.0 us`** (`1.23x`) | `429.6 us` | `294.4 us` | **`471.5 us`** | **`1.33x`** |
+| `32` | `668.4 us` | `982.5 us` | `832.9 us` | `562.0 us` | `911.8 us` | `0.73x` |
+| `64` | `815.6 us` | `1929.9 us` | `1634.5 us` | `1091.5 us` | `1568.1 us` | `0.52x` |
+
+## Weights & Reproducibility Data
+
+- Standalone HF v3 Weights (114.4 GiB Static 4-Tier): https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v3-4Tier
+- C++/CUDA SM90 Engine PR: https://github.com/thinkseek/ummInfer/pull/10
+
+All raw measurement files are committed in `results/`:
 - `results/v3_stage1_global_fisher_knapsack.json`
 - `results/v3_stage2_calib_4tier_smooth.json`
 - `results/v3_stage2b_damped_4tier.json`
 - `results/tiervq_v3_static4tier_115g.json`
+- `results/v4_sm90_roofline_m1_64.txt`

@@ -59,7 +59,7 @@ We swept the complete **Quality vs. Size Pareto Frontier** of DeepSeek-V4.1-Flas
 | Static Model (Zero LRU / Zero NVMe) | Size | `avg4_KL` ↓ | `avg4 Top-1` ↑ | Wiki PPL ↓ | Code KL ↓ | Code Top-1 ↑ | Instruct KL ↓ | MMLU-500 ↑ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Exact 552B MXFP4 (Teacher)** | 279.1 GiB | `0.0000` | `100.0%` | `2.9657` | `0.0000` | `100.0%` | `0.0000` | `83.60%` |
-| **v3 Static 4-Tier (`H24+W20_80+W15_136+C10_144`, `615K` Distill)** | **114.4 GiB** | **`0.1745`** | **`85.99%`** | `3.0708` | **`0.0959`** | `90.64%` | **`0.1654`** | **`77.80%`** |
+| **v3 Static 4-Tier (`H24+W20_80+W15_136+C10_144`, [HF v3](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v3-4Tier))** | **114.4 GiB** | **`0.1745`** | **`85.99%`** | `3.0708` | **`0.0959`** | `90.64%` | **`0.1654`** | **`77.80%`** |
 | **v4 Pure-`uint8` 3-Tier (`H24+W20_148+C10_212`, `0-Unpack`, `+240KB` Learnable CB)** | **114.4 GiB** | `0.1943` | `85.54%` | **`3.0278`** | `0.1048` | **`90.69%`** | `0.1825` | `77.40%` |
 | **v4 `LC100` Long-Context Headroom (`27.1 GiB` Free on 128 GiB)** | **100.9 GiB** | `0.2246` | `84.34%` | `3.1913` | `0.1237` | `89.76%` | `0.2207` | `74.40%` |
 | v2 Static 3-Tier (`H44+W174+C166`, [HF v2](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v2-3Tier)) | 114.9 GiB | `0.2064` | `84.57%` | `3.1736` | `0.1153` | `90.37%` | `0.2004` | `75.00%` |
@@ -94,7 +94,7 @@ We swept the complete **Quality vs. Size Pareto Frontier** of DeepSeek-V4.1-Flas
     - **`TierVQ-MoE K=48` (4 Hot MXFP4 + 2 Cold `EF-SC-LUT`)**: **`102.0 GiB` (`-63.4%`, +26 GiB free!)**, **`89.7 μs/L` (`3.59 ms/40L`, `72.8 μs/L` with stream overlap — faster than full MXFP4!)**.
     - **Pure 1.00-Bit `EF-SC-LUT` (6 Cold 1-bit)**: **`76.7 GiB` (`-72.5%`)**, **`35.1 μs/L` (`1.40 ms/40L` — `2.57×` faster than full MXFP4!)**.
   - **Full 40-Layer Real E2E + Native `DSpark` (`mtp.0..2`, `k=5`) Speculative Decoding on `TierVQ-MoE K=48`**: `M=1` **`5.42 tok/s`** (`4.84×` vs Triton v1 `1.12 tok/s`), `M=6` verify throughput **`18.14 tok/s`** (`1.79×` latency for 6× tokens; Pure 1-bit `M=6` is **`36.58 tok/s`, only `1.07×` latency**!). Off-the-shelf native `DSpark` achieves **`3.60 tok/step`** overall (`4.40` on GSM8K math, **`4.41`** on coding, up to `4.90`), lifting real E2E decode to **`10.14 tok/s` (`1.87×` net speedup; `12.4 tok/s` on math/code, `11.1×` over Triton v1)** with **zero draft retraining**!
-- **Standalone Backend-Agnostic C++20 Library & `ummInfer` PR #9**: [`cpp/`](cpp/) + live upstream PR [`thinkseek/ummInfer#9`](https://github.com/thinkseek/ummInfer/pull/9) (`feat/tiervq-moe-backend`, CPU / CUDA SM90 / AMD ROCm HIP RDNA 3.5 `gfx1151`).
+- **Standalone Backend-Agnostic C++20 Library & `ummInfer` Integration**: [`cpp/`](cpp/) + upstream PR [`thinkseek/ummInfer#10`](https://github.com/thinkseek/ummInfer/pull/10) (`feat/tiervq-moe-v3`, CPU / CUDA SM90 / AMD ROCm HIP RDNA 3.5 `gfx1151`, including SM90 pure-`uint8` `2.00b 4D-VQ` Roofline: **63.5 μs** at `M=1` = **`1.42×` vs Native MXFP4**, **230.4 μs** mixed layer at `M=6` = **`1.15×`**, **471.5 μs** at `M=16` = **`1.33×`**).
 - **Full Technical Paper (Chinese, with 6 minimalist white-background HTML diagrams)**: [`docs/PAPER_TIERVQ_MOE_ZH.md`](docs/PAPER_TIERVQ_MOE_ZH.md) | **AMD + `ummInfer` Deployment Guide**: [`docs/AMD_AIMAX_DEPLOYMENT.md`](docs/AMD_AIMAX_DEPLOYMENT.md)
 
 ### Real-Silicon End-to-End `ummInfer` Benchmark on 2×H20 & 4×H20 (CUDA Graph + `DSpark k=5`)
