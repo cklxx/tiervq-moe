@@ -1,0 +1,228 @@
+{
+  "part_a_swiglu_asymmetric": {
+    "Sym_1.00b": {
+      "bpw": 1.0625,
+      "rel_fisher_mse": 1.0,
+      "err_reduction_per_bit": 0.0
+    },
+    "Asym_W13_1b_W2_2b": {
+      "bpw": 1.3958,
+      "rel_fisher_mse": 0.7509,
+      "err_reduction_per_bit": 0.747
+    },
+    "Sym_1.50b": {
+      "bpw": 1.5625,
+      "rel_fisher_mse": 0.5591,
+      "err_reduction_per_bit": 0.882
+    },
+    "Asym_W13_2b_W2_1b": {
+      "bpw": 1.7292,
+      "rel_fisher_mse": 0.6385,
+      "err_reduction_per_bit": 0.542
+    },
+    "Asym_W13_2b_W2_15b": {
+      "bpw": 1.8958,
+      "rel_fisher_mse": 0.4153,
+      "err_reduction_per_bit": 0.702
+    },
+    "Sym_2.00b": {
+      "bpw": 2.0625,
+      "rel_fisher_mse": 0.3118,
+      "err_reduction_per_bit": 0.688
+    }
+  },
+  "wall_s": 4712.0,
+  "part_b_perlayer_kmeans": {
+    "cb20_total_kb": 80,
+    "cb10_total_kb": 160,
+    "rel_fisher_mse_2p00b": 0.9892,
+    "rel_fisher_mse_1p00b": 0.9936,
+    "wall_s": 39.6
+  },
+  "part_c_zero_train_showdown": [
+    {
+      "name": "U1_PureUint8_3Tier_114G",
+      "gib": 114.43,
+      "pure_uint8": true,
+      "counts": {
+        "h4b": 24,
+        "w20": 148,
+        "asym_20_10": 0,
+        "w15": 0,
+        "c10": 212
+      },
+      "val_4dom": {
+        "wiki": {
+          "ppl": 13.962,
+          "kl": 0.4986,
+          "top1": 72.74
+        },
+        "instruct": {
+          "ppl": 5.629,
+          "kl": 0.2715,
+          "top1": 82.07
+        },
+        "math": {
+          "ppl": 2.898,
+          "kl": 0.205,
+          "top1": 88.68
+        },
+        "code": {
+          "ppl": 3.077,
+          "kl": 0.1349,
+          "top1": 89.86
+        },
+        "avg4": {
+          "ppl": 5.145,
+          "kl": 0.2775,
+          "top1": 83.34
+        }
+      },
+      "wiki": {
+        "ppl": 3.5435,
+        "kl": 0.3633,
+        "top1": 83.12
+      },
+      "mmlu_200": 73.5,
+      "wall_s": 869.4
+    },
+    {
+      "name": "U3_AsymSwiGLU_Uint8_114G",
+      "gib": 114.21,
+      "pure_uint8": true,
+      "counts": {
+        "h4b": 24,
+        "w20": 0,
+        "asym_20_10": 220,
+        "w15": 0,
+        "c10": 140
+      },
+      "val_4dom": {
+        "wiki": {
+          "ppl": 14.865,
+          "kl": 0.5562,
+          "top1": 71.95
+        },
+        "instruct": {
+          "ppl": 5.673,
+          "kl": 0.3232,
+          "top1": 80.55
+        },
+        "math": {
+          "ppl": 2.928,
+          "kl": 0.2654,
+          "top1": 86.67
+        },
+        "code": {
+          "ppl": 3.128,
+          "kl": 0.1812,
+          "top1": 88.31
+        },
+        "avg4": {
+          "ppl": 5.271,
+          "kl": 0.3315,
+          "top1": 81.87
+        }
+      },
+      "wiki": {
+        "ppl": 3.7303,
+        "kl": 0.4387,
+        "top1": 81.07
+      },
+      "mmlu_200": 67.5,
+      "wall_s": 839.4
+    },
+    {
+      "name": "LC100_AsymUint8_100G",
+      "gib": 100.0,
+      "pure_uint8": true,
+      "counts": {
+        "h4b": 12,
+        "w20": 0,
+        "asym_20_10": 148,
+        "w15": 0,
+        "c10": 224
+      },
+      "val_4dom": {
+        "wiki": {
+          "ppl": 16.265,
+          "kl": 0.6942,
+          "top1": 68.03
+        },
+        "instruct": {
+          "ppl": 5.994,
+          "kl": 0.4085,
+          "top1": 77.11
+        },
+        "math": {
+          "ppl": 2.947,
+          "kl": 0.3116,
+          "top1": 84.38
+        },
+        "code": {
+          "ppl": 3.231,
+          "kl": 0.2207,
+          "top1": 87.23
+        },
+        "avg4": {
+          "ppl": 5.52,
+          "kl": 0.4087,
+          "top1": 79.19
+        }
+      },
+      "wiki": {
+        "ppl": 4.1671,
+        "kl": 0.5508,
+        "top1": 77.45
+      },
+      "mmlu_200": 65.0,
+      "wall_s": 933.2
+    },
+    {
+      "name": "LC100_4Tier_100G",
+      "gib": 100.88,
+      "pure_uint8": false,
+      "counts": {
+        "h4b": 12,
+        "w20": 48,
+        "asym_20_10": 0,
+        "w15": 112,
+        "c10": 212
+      },
+      "val_4dom": {
+        "wiki": {
+          "ppl": 14.999,
+          "kl": 0.5951,
+          "top1": 70.7
+        },
+        "instruct": {
+          "ppl": 5.819,
+          "kl": 0.3315,
+          "top1": 80.11
+        },
+        "math": {
+          "ppl": 3.002,
+          "kl": 0.2711,
+          "top1": 86.94
+        },
+        "code": {
+          "ppl": 3.158,
+          "kl": 0.1755,
+          "top1": 88.29
+        },
+        "avg4": {
+          "ppl": 5.363,
+          "kl": 0.3433,
+          "top1": 81.51
+        }
+      },
+      "wiki": {
+        "ppl": 3.9006,
+        "kl": 0.4674,
+        "top1": 79.84
+      },
+      "mmlu_200": 67.0,
+      "wall_s": 1094.2
+    }
+  ]
+}

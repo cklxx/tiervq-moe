@@ -59,9 +59,16 @@ We swept the complete **Quality vs. Size Pareto Frontier** of DeepSeek-V4.1-Flas
 | Static Model (Zero LRU / Zero NVMe) | Size | `avg4_KL` ↓ | `avg4 Top-1` ↑ | Wiki PPL ↓ | Code KL ↓ | Code Top-1 ↑ | Instruct KL ↓ | MMLU-500 ↑ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Exact 552B MXFP4 (Teacher)** | 279.1 GiB | `0.0000` | `100.0%` | `2.9657` | `0.0000` | `100.0%` | `0.0000` | `83.60%` |
-| **v3 Static 4-Tier (`H24+W20_80+W15_136+C10_144`, `615K` Distill)** | **114.4 GiB** | **`0.1745`** | **`85.99%`** | **`3.0708`** | **`0.0959`** | **`90.64%`** | **`0.1654`** | **`77.80%`** |
+| **v3 Static 4-Tier (`H24+W20_80+W15_136+C10_144`, `615K` Distill)** | **114.4 GiB** | **`0.1745`** | **`85.99%`** | `3.0708` | **`0.0959`** | `90.64%` | **`0.1654`** | **`77.80%`** |
+| **v4 Pure-`uint8` 3-Tier (`H24+W20_148+C10_212`, `0-Unpack`, `+240KB` Learnable CB)** | **114.4 GiB** | `0.1943` | `85.54%` | **`3.0278`** | `0.1048` | **`90.69%`** | `0.1825` | `77.40%` |
+| **v4 `LC100` Long-Context Headroom (`27.1 GiB` Free on 128 GiB)** | **100.9 GiB** | `0.2246` | `84.34%` | `3.1913` | `0.1237` | `89.76%` | `0.2207` | `74.40%` |
 | v2 Static 3-Tier (`H44+W174+C166`, [HF v2](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE-v2-3Tier)) | 114.9 GiB | `0.2064` | `84.57%` | `3.1736` | `0.1153` | `90.37%` | `0.2004` | `75.00%` |
 | v1 Static 2-Tier (`K=64`, [HF v1](https://huggingface.co/cklxx/DeepSeek-V4.1-Flash-TierVQ-MoE)) | 111.1 GiB | `0.2705` | `82.71%` | `3.2864` | `0.2382` | `86.47%` | `0.3573` | `76.80%` |
+
+- **Complete 8-Dimension Deep Audit ([docs/TIERVQ_V4_8DIM_DEEP_AUDIT.md](docs/TIERVQ_V4_8DIM_DEEP_AUDIT.md))**:
+  - **v3 Generative & 134,708-Token Long-Context Audit**: GSM8K-80 **`88.75%` (71/80)** vs Exact 552B `87.50%`; Frontier Hard Coding-12 **`1/12` (`8.33%`, `0.0%` loop)** exact parity with 552B; **134,708-token 64-turn Agent Trace Mode B Own-KV** scores **`Turn 70 = 6/6`, `Probe 2 = 4/4`, `Top-1 = 94.14%`, `KL = 0.0424`** (`L2` KV cos `0.988`).
+  - **EM Post-Distill Expert Re-Selection**: `9.5%` Hot-24 churn -> 20-step polish pushes Wiki PPL to **`3.0420`** and MMLU-200 to **`79.00%`**.
+  - **Hopper SM90 `M=1..64` Roofline**: Pure-`uint8` `EF-SC-LUT` (`2.00b 4D-VQ` & `1.00b 8D-VQ`) beats native MXFP4 by **`1.21×–4.56×`** for all `M ≤ 16` (`M=1`: `121.4 μs` vs `147.4 μs`; `M=16`: `802.0 μs` vs `1003.1 μs`), with exact Decode→Prefill crossover at **`M* ≈ 20–24`**.
 
 ### Large-Sample & Limit-Ablation Results (Dynamic Lazy-LRU, MMLU-500, GSM8K-80 & Fused Kernel)
 

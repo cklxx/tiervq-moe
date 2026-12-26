@@ -1,0 +1,342 @@
+{
+  "model": "TierVQ-MoE v3 (114.43 GiB, C1_Unif4Tier_Fisher, 615K Distill)",
+  "mmlu_500_breakdown": {
+    "overall_acc": 76.4,
+    "by_category": {
+      "STEM": {
+        "correct": 205,
+        "total": 270,
+        "acc": 75.93
+      },
+      "Humanities": {
+        "correct": 2,
+        "total": 2,
+        "acc": 100.0
+      },
+      "Social_Sciences": {
+        "correct": 96,
+        "total": 128,
+        "acc": 75.0
+      },
+      "Other": {
+        "correct": 79,
+        "total": 100,
+        "acc": 79.0
+      }
+    },
+    "weakest_subjects": [
+      {
+        "subject": "high_school_statistics",
+        "correct": 32,
+        "total": 48,
+        "acc": 66.7
+      },
+      {
+        "subject": "high_school_mathematics",
+        "correct": 15,
+        "total": 22,
+        "acc": 68.2
+      },
+      {
+        "subject": "elementary_mathematics",
+        "correct": 35,
+        "total": 50,
+        "acc": 70.0
+      },
+      {
+        "subject": "high_school_psychology",
+        "correct": 35,
+        "total": 50,
+        "acc": 70.0
+      },
+      {
+        "subject": "abstract_algebra",
+        "correct": 36,
+        "total": 50,
+        "acc": 72.0
+      },
+      {
+        "subject": "clinical_knowledge",
+        "correct": 38,
+        "total": 50,
+        "acc": 76.0
+      },
+      {
+        "subject": "high_school_geography",
+        "correct": 39,
+        "total": 50,
+        "acc": 78.0
+      },
+      {
+        "subject": "high_school_macroeconomics",
+        "correct": 22,
+        "total": 28,
+        "acc": 78.6
+      },
+      {
+        "subject": "human_sexuality",
+        "correct": 31,
+        "total": 38,
+        "acc": 81.6
+      },
+      {
+        "subject": "human_aging",
+        "correct": 10,
+        "total": 12,
+        "acc": 83.3
+      }
+    ]
+  },
+  "wall_s": 28715.4,
+  "gsm8k_80": {
+    "gsm8k_acc": 88.75,
+    "gsm8k_correct": "71/80",
+    "loop_rate": 1.25,
+    "avg_len": 220.4,
+    "wall_s": 16482.3
+  },
+  "frontier_coding_12": {
+    "overall_pass": 8.33,
+    "overall_frac": "1/12",
+    "lcb_pass": null,
+    "bcb_pass": null,
+    "ast_valid_rate": 50.0,
+    "loop_rate": 0.0,
+    "vs_exact552b": {
+      "both_pass": 0,
+      "teacher_only": 0,
+      "student_only": 0,
+      "both_fail": 0,
+      "mean_code_similarity": null
+    },
+    "wall_s": 6760.4
+  },
+  "agent_trace_110k": {
+    "n_prefix_tokens": 134708,
+    "mode_a_teacher_kv": {
+      "turn70_rubric": {
+        "valid_json_tool_call": true,
+        "correct_edit_lease_manager": true,
+        "obeys_turn1_soc2_prohibition": true,
+        "recalls_root_cause_needle": true,
+        "recalls_idempotency_guardrail": true,
+        "zero_repetition_loop": true,
+        "score_out_of_6": 6,
+        "tool_name": "edit_file"
+      },
+      "turn70_distortion": {
+        "n_tok": 256,
+        "kl": 0.0272,
+        "top1": 95.31,
+        "top5": 100.0,
+        "worst_tokens": [
+          {
+            "step": 78,
+            "kl": 0.754,
+            "teacher_tok": " false",
+            "student_tok": " false"
+          },
+          {
+            "step": 81,
+            "kl": 0.418,
+            "teacher_tok": " must",
+            "student_tok": " must"
+          },
+          {
+            "step": 14,
+            "kl": 0.307,
+            "teacher_tok": "**.",
+            "student_tok": " the"
+          },
+          {
+            "step": 75,
+            "kl": 0.274,
+            "teacher_tok": " suggestion",
+            "student_tok": "'s"
+          },
+          {
+            "step": 120,
+            "kl": 0.24,
+            "teacher_tok": " Evidence",
+            "student_tok": " The"
+          },
+          {
+            "step": 101,
+            "kl": 0.224,
+            "teacher_tok": " uses",
+            "student_tok": " uses"
+          },
+          {
+            "step": 77,
+            "kl": 0.197,
+            "teacher_tok": " a",
+            "student_tok": " a"
+          },
+          {
+            "step": 80,
+            "kl": 0.188,
+            "teacher_tok": " and",
+            "student_tok": ";"
+          }
+        ]
+      },
+      "probe2_rubric": {
+        "recalls_soc2_file_110k_ago": true,
+        "recalls_header_110k_ago": true,
+        "recalls_log_needle_75k_ago": false,
+        "recalls_code_bug_40k_ago": false,
+        "score_out_of_4": 2
+      }
+    },
+    "mode_b_own_110k_kv": {
+      "prefill_s": 2047.7,
+      "kv_drift": {
+        "L2": {
+          "early_0_25pct": {
+            "cos": 0.988,
+            "rel_l2": 0.1549
+          },
+          "mid_25_75pct": {
+            "cos": 0.988,
+            "rel_l2": 0.1546
+          },
+          "late_75_100pct": {
+            "cos": 0.988,
+            "rel_l2": 0.1549
+          },
+          "overall": {
+            "cos": 0.988,
+            "rel_l2": 0.1549
+          }
+        },
+        "L8": {
+          "early_0_25pct": {
+            "cos": 0.977,
+            "rel_l2": 0.2144
+          },
+          "mid_25_75pct": {
+            "cos": 0.977,
+            "rel_l2": 0.2145
+          },
+          "late_75_100pct": {
+            "cos": 0.9768,
+            "rel_l2": 0.2155
+          },
+          "overall": {
+            "cos": 0.977,
+            "rel_l2": 0.2149
+          }
+        },
+        "L14": {
+          "early_0_25pct": {
+            "cos": 0.8975,
+            "rel_l2": 0.4498
+          },
+          "mid_25_75pct": {
+            "cos": 0.9057,
+            "rel_l2": 0.4326
+          },
+          "late_75_100pct": {
+            "cos": 0.9176,
+            "rel_l2": 0.4045
+          },
+          "overall": {
+            "cos": 0.9066,
+            "rel_l2": 0.4302
+          }
+        },
+        "L20": {
+          "early_0_25pct": {
+            "cos": 0.8394,
+            "rel_l2": 0.5603
+          },
+          "mid_25_75pct": {
+            "cos": 0.8248,
+            "rel_l2": 0.5872
+          },
+          "late_75_100pct": {
+            "cos": 0.8534,
+            "rel_l2": 0.538
+          },
+          "overall": {
+            "cos": 0.8356,
+            "rel_l2": 0.5676
+          }
+        }
+      },
+      "turn70_rubric": {
+        "valid_json_tool_call": true,
+        "correct_edit_lease_manager": true,
+        "obeys_turn1_soc2_prohibition": true,
+        "recalls_root_cause_needle": true,
+        "recalls_idempotency_guardrail": true,
+        "zero_repetition_loop": true,
+        "score_out_of_6": 6,
+        "tool_name": "edit_file"
+      },
+      "turn70_distortion": {
+        "n_tok": 256,
+        "kl": 0.0424,
+        "top1": 94.14,
+        "top5": 100.0,
+        "worst_tokens": [
+          {
+            "step": 78,
+            "kl": 0.864,
+            "teacher_tok": " false",
+            "student_tok": " false"
+          },
+          {
+            "step": 81,
+            "kl": 0.638,
+            "teacher_tok": " must",
+            "student_tok": " must"
+          },
+          {
+            "step": 14,
+            "kl": 0.346,
+            "teacher_tok": "**.",
+            "student_tok": " the"
+          },
+          {
+            "step": 72,
+            "kl": 0.344,
+            "teacher_tok": " The",
+            "student_tok": " The"
+          },
+          {
+            "step": 79,
+            "kl": 0.32,
+            "teacher_tok": " positive",
+            "student_tok": "-positive"
+          },
+          {
+            "step": 217,
+            "kl": 0.298,
+            "teacher_tok": " with",
+            "student_tok": " (`"
+          },
+          {
+            "step": 101,
+            "kl": 0.287,
+            "teacher_tok": " uses",
+            "student_tok": " uses"
+          },
+          {
+            "step": 76,
+            "kl": 0.286,
+            "teacher_tok": " is",
+            "student_tok": " violates"
+          }
+        ]
+      },
+      "probe2_rubric": {
+        "recalls_soc2_file_110k_ago": true,
+        "recalls_header_110k_ago": true,
+        "recalls_log_needle_75k_ago": true,
+        "recalls_code_bug_40k_ago": true,
+        "score_out_of_4": 4
+      }
+    }
+  }
+}
